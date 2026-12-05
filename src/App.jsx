@@ -1,5 +1,8 @@
+import AppLayout from './components/AppLayout.jsx'
+import './styles.css'
+
 function App() {
-  return <h1>Hacker News - client</h1>
+  return <AppLayout />
 }
 
 export default App
