@@ -1,0 +1,116 @@
+.new-post-form {
+  width: 100%;
+  max-width: 460px;
+}
+
+.new-post-fields,
+.new-post-type {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.new-post-fields {
+  display: grid;
+  gap: 15px;
+}
+
+.new-post-type legend {
+  margin-bottom: 5px;
+  padding: 0;
+  font-weight: 650;
+}
+
+.new-post-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.new-post-options label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border: 1px solid var(--color-border);
+  background: var(--color-input);
+}
+
+.new-post-options label:has(input:checked) {
+  border-color: var(--color-primary);
+  background: var(--color-selected);
+  color: var(--color-primary-dark);
+  font-weight: 700;
+}
+
+.new-post-options input {
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
+.new-post-field {
+  display: grid;
+  gap: 4px;
+}
+
+.new-post-field[hidden] {
+  display: none;
+}
+
+.new-post-field label {
+  font-weight: 650;
+}
+
+.new-post-field label span {
+  color: var(--color-muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.new-post-field input,
+.new-post-field textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 11px;
+  border: 1px solid var(--color-border);
+  background: var(--color-input);
+  color: var(--color-text);
+}
+
+.new-post-field textarea {
+  resize: vertical;
+}
+
+.new-post-field [aria-invalid='true'] {
+  border-color: #9c2c2c;
+}
+
+.new-post-submit {
+  justify-self: start;
+  padding: 8px 16px;
+  border: 1px solid var(--color-primary);
+  background: var(--color-primary);
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.new-post-submit:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.new-post-error,
+.new-post-status {
+  margin: 0;
+  font-size: 14px;
+}
+
+.new-post-error {
+  color: #9c2c2c;
+}
+
+.new-post-form > p:not(:empty) {
+  margin-top: 10px;
+}

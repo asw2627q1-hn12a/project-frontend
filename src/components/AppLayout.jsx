@@ -1,6 +1,6 @@
 const navigationItems = ['New', 'Threads', 'Comments', 'Ask', 'Submit']
 
-export default function AppLayout({ children, account }) {
+export default function AppLayout({ children, account, currentPage = 'Home' }) {
   return (
     <div className="app">
       <header className="site-header">
@@ -18,7 +18,7 @@ export default function AppLayout({ children, account }) {
         <nav aria-label="Main navigation">
           <ul className="sidebar-menu">
             <li>
-              <a className="sidebar-item" href="/" aria-current="page">
+              <a className="sidebar-item" href="/" aria-current={currentPage === 'Home' ? 'page' : undefined}>
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M3 10.5 12 3l9 7.5M5 9v11h5v-6h4v6h5V9" />
                 </svg>
@@ -27,7 +27,12 @@ export default function AppLayout({ children, account }) {
             </li>
             {navigationItems.map((label) => (
               <li key={label}>
-                <button type="button" className="sidebar-item" disabled>
+                <button
+                  type="button"
+                  className="sidebar-item"
+                  aria-current={currentPage === label ? 'page' : undefined}
+                  disabled
+                >
                   {label}
                 </button>
               </li>
