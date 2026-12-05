@@ -1,12 +1,9 @@
+import AppLayout from './components/AppLayout.jsx'
 import { UserSelector } from './components/UserSelector.jsx'
+import './styles.css'
 
 function App() {
-  return (
-    <>
-      <h1>Hacker News - client</h1>
-      <UserSelector />
-    </>
-  )
+  return <AppLayout account={<UserSelector />} />
 }
 
 export default App
