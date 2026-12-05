@@ -44,6 +44,27 @@ export default function NewPostPage() {
       setMessage('Post published.')
     } catch (error) {
       const requestError = error instanceof ApiError ? error.message : 'Could not publish the post. Try again.'
+      if (error instanceof ApiError && error.status === 409) {
+        const existingId = error.body?.existing_submission_id
+        if (Number.isSafeInteger(existingId) && existingId > 0) {
+          setErrors({ submission: 'This link has already been posted.', existingId })
+          return
+        }
+      }
+
+      if (error instanceof ApiError && error.status === 422) {
+        const fieldErrors = {}
+        for (const field of ['title', isLink ? 'url' : 'text']) {
+          const messages = error.details?.[field]
+          if (Array.isArray(messages)) {
+            const message = messages.filter((value) => typeof value === 'string').join(' ')
+            if (message) fieldErrors[field] = message
+          }
+        }
+        setErrors({ submission: requestError, ...fieldErrors })
+        return
+      }
+
       setErrors({
         submission: error instanceof ApiError && error.status === 401
           ? 'Select a demo user before publishing.'
@@ -81,20 +102,31 @@ export default function NewPostPage() {
 
           <div className="new-post-field" hidden={!isLink}>
             <label htmlFor="post-url">URL</label>
-            <input id="post-url" name="url" type="url" placeholder="https://example.com" required disabled={!isLink}
-              aria-invalid={Boolean(errors.url)} aria-describedby={errors.url ? 'post-url-error' : undefined} />
+            <div className="new-post-url-control">
+              <input id="post-url" name="url" type="url" placeholder="https://example.com" required disabled={!isLink}
+                aria-invalid={Boolean(errors.url || errors.existingId)}
+                aria-describedby={errors.existingId ? 'post-duplicate-error' : errors.url ? 'post-url-error' : undefined} />
+              {errors.existingId && <span className="new-post-url-warning" aria-hidden="true">!</span>}
+            </div>
             {errors.url && <p className="new-post-error" id="post-url-error">{errors.url}</p>}
           </div>
 
           <div className="new-post-field" hidden={isLink}>
             <label htmlFor="post-text">Text <span>(optional)</span></label>
-            <textarea id="post-text" name="text" rows={4} disabled={isLink} />
+            <textarea id="post-text" name="text" rows={4} disabled={isLink}
+              aria-invalid={Boolean(errors.text)} aria-describedby={errors.text ? 'post-text-error' : undefined} />
+            {errors.text && <p className="new-post-error" id="post-text-error">{errors.text}</p>}
           </div>
 
           <button type="submit" className="new-post-submit">{isSubmitting ? 'Publishing…' : 'Publish post'}</button>
         </fieldset>
 
-        {errors.submission && <p className="new-post-error" role="alert">{errors.submission}</p>}
+        {errors.existingId ? (
+          <div className="new-post-duplicate">
+            <p className="new-post-error" id="post-duplicate-error" role="alert">{errors.submission}</p>
+            <a className="new-post-existing" href={`/submissions/${errors.existingId}`}>View existing post</a>
+          </div>
+        ) : errors.submission && <p className="new-post-error" role="alert">{errors.submission}</p>}
         <p className="new-post-status" role="status">{message}</p>
       </form>
     </PageLayout>
