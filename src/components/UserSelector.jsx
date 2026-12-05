@@ -4,9 +4,10 @@ export function UserSelector() {
   const { currentUser, users, selectUser } = useCurrentUser()
 
   return (
-    <div>
+    <div className="account-selector">
       <label htmlFor="current-user">Usuari de demo: </label>
       <select
+        className="account-select"
         id="current-user"
         value={currentUser.id}
         onChange={(event) => selectUser(event.target.value)}
