@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { afterEach, beforeEach, mock, test } from 'node:test'
 import { ApiError, del, get, patch, post, put, request, setApiKey } from './apiClient.js'
+import { findUserById, getInitialUser } from '../config/currentUser.js'
 
 let fetchMock
 
@@ -51,6 +52,23 @@ test('cada petició consulta la clau vigent i es pot eliminar', async () => {
     await get('/api/submissions', { headers: { 'X-API-Key': 'obsolete-test-key' } })
     assert.equal(fetchMock.mock.calls.at(-1).arguments[1].headers.get('X-API-Key'), key || null)
   }
+})
+
+test('la selecció inicial i el canvi d’ID string fan servir la clau de l’usuari corresponent', async () => {
+  const users = [
+    { id: 11, username: 'pg', apiKey: 'test-pg-key' },
+    { id: 22, username: 'dhh', apiKey: 'test-dhh-key' },
+  ]
+  const initialUser = getInitialUser(users, () => 'pg')
+  setApiKey(initialUser.apiKey)
+  await get('/api/submissions')
+  assert.equal(fetchMock.mock.calls.at(-1).arguments[1].headers.get('X-API-Key'), 'test-pg-key')
+
+  const selectedUser = findUserById(users, '22')
+  assert.equal(selectedUser.id, 22)
+  setApiKey(selectedUser.apiKey)
+  await get('/api/submissions')
+  assert.equal(fetchMock.mock.calls.at(-1).arguments[1].headers.get('X-API-Key'), 'test-dhh-key')
 })
 
 test('post, patch i put serialitzen JSON i conserven les altres capçaleres', async () => {
