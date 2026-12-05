@@ -33,6 +33,8 @@ export default function LatestPage() {
 
 Afegeix la prop `description` quan la pantalla necessiti una instrucció o un context breu. La plantilla ja aplica el marge, la mida i la tipografia comuns.
 
+La prop `account` d'`AppLayout` permet incorporar el selector d'usuari i l'enllaç al perfil al menú compartit.
+
 ## Com treballar
 
 - Crea una branca `feature/#<ref>-<descripcio>` des de `dev`.
