@@ -68,11 +68,12 @@ select {
   display: flex;
   align-items: center;
   gap: 8px;
-  width: 200px;
+  width: 320px;
   min-width: 0;
   padding: 5px 10px;
-  border: 1px solid #9bb0c2;
-  color: #e4ecf1;
+  border: 1px solid var(--color-border);
+  background: white;
+  color: var(--color-text);
 }
 
 .site-search svg,
@@ -92,7 +93,7 @@ select {
 }
 
 .site-search input::placeholder {
-  color: inherit;
+  color: var(--color-muted);
   opacity: 1;
 }
 
@@ -119,18 +120,24 @@ select {
   display: flex;
   align-items: center;
   gap: 8px;
+  width: 100%;
+  border: 0;
   padding: 7px 10px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
   border-radius: 3px;
 }
 
-.sidebar-item[aria-current='page'] {
+.sidebar-item[aria-pressed='true'] {
   color: var(--color-primary-dark);
   background: var(--color-selected);
   font-weight: 700;
 }
 
-.sidebar-item[aria-disabled='true'] {
-  color: var(--color-muted);
+.sidebar-item:not(:disabled):hover {
+  background: var(--color-selected);
 }
 
 .sidebar-menu li:last-child {
@@ -139,9 +146,43 @@ select {
 
 .sidebar-profile {
   margin-top: auto;
+  margin-bottom: 36px;
+  color: var(--color-primary-dark);
+  font-weight: 650;
+}
+
+.sidebar-profile:disabled {
+  cursor: default;
+}
+
+.sidebar-profile svg {
+  width: 30px;
+  height: 30px;
+  padding: 5px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: white;
+  stroke-width: 2;
 }
 
 .page-content {
   min-width: 0;
   padding: 32px 48px;
+}
+
+.page-heading {
+  margin-bottom: 22px;
+}
+
+.page-title {
+  margin: 0;
+  color: var(--color-primary-dark);
+  font: 42px/1.08 var(--font-display);
+  letter-spacing: -0.035em;
+}
+
+.page-description {
+  max-width: 65ch;
+  margin: 8px 0 0;
+  color: var(--color-muted);
 }
