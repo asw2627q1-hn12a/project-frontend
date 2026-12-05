@@ -1,4 +1,4 @@
-const navigationItems = ['New', 'Threads', 'Comments', 'Ask', 'Submit']
+const navigationItems = ['New', 'Threads', 'Comments', 'Ask']
 
 export default function AppLayout({ children, account, currentPage = 'Home' }) {
   return (
@@ -37,6 +37,11 @@ export default function AppLayout({ children, account, currentPage = 'Home' }) {
                 </button>
               </li>
             ))}
+            <li>
+              <a className="sidebar-item" href="/submit" aria-current={currentPage === 'Submit' ? 'page' : undefined}>
+                Submit
+              </a>
+            </li>
           </ul>
         </nav>
 
