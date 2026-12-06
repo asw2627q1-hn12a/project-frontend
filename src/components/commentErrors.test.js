@@ -11,11 +11,11 @@ test('un 401 demana triar un usuari de demo', () => {
   assert.equal(commentErrorMessage(new ApiError(401, 'Missing or invalid API key')), 'Select a demo user before commenting.')
 })
 
-test('un 404 distingeix entre la submission i el comentari pare', () => {
+test('un 404 distingeix entre la submission i el comentari', () => {
   const error = new ApiError(404, 'Comment not found')
 
   assert.equal(commentErrorMessage(error), 'This post no longer exists.')
-  assert.equal(commentErrorMessage(error, { isReply: true }), 'This comment no longer exists.')
+  assert.equal(commentErrorMessage(error, { resource: 'comment' }), 'This comment no longer exists.')
 })
 
 test('un 5xx no mostra el text tècnic del servidor', () => {

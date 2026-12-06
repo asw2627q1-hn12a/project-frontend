@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { addComment } from './commentTree.js'
+import { addComment, removeComment, replaceComment } from './commentTree.js'
 
 const comment = (id, parentId = null, replies = []) => ({ id, parent_id: parentId, body: `Comentari ${id}`, replies })
 
@@ -40,4 +40,47 @@ test('si el pare no existeix, l’arbre queda igual', () => {
   const tree = [comment(1, null, [comment(2, 1)])]
 
   assert.deepEqual(addComment(tree, comment(9, 99)), tree)
+})
+
+test('replaceComment actualitza el comentari editat i en conserva les respostes', () => {
+  const tree = [comment(1, null, [comment(2, 1, [comment(3, 2)])]), comment(4)]
+
+  const result = replaceComment(tree, { ...comment(2, 1), body: 'Editat', replies: [] })
+
+  assert.equal(result[0].replies[0].body, 'Editat')
+  assert.deepEqual(result[0].replies[0].replies.map((c) => c.id), [3])
+  assert.equal(result[1], tree[1])
+  assert.equal(tree[0].replies[0].body, 'Comentari 2')
+})
+
+test('removeComment marca com a esborrat un comentari amb respostes i les conserva', () => {
+  const tree = [comment(1, null, [comment(2, 1)]), comment(3)]
+
+  const [removed, untouched] = removeComment(tree, 1)
+
+  assert.equal(removed.deleted, true)
+  assert.equal(removed.body, null)
+  assert.equal(removed.author, null)
+  assert.deepEqual(removed.replies.map((c) => c.id), [2])
+  assert.equal(untouched, tree[1])
+})
+
+test('removeComment treu un comentari esborrat sense respostes, a qualsevol nivell', () => {
+  const tree = [comment(1, null, [comment(2, 1), comment(3, 1)]), comment(4)]
+
+  assert.deepEqual(removeComment(tree, 4).map((c) => c.id), [1])
+  assert.deepEqual(removeComment(tree, 2)[0].replies.map((c) => c.id), [3])
+})
+
+test('removeComment també treu els pares esborrats que es queden sense respostes', () => {
+  const deletedParent = { ...comment(1, null, [comment(2, 1)]), body: null, author: null, deleted: true }
+
+  assert.deepEqual(removeComment([deletedParent, comment(3)], 2).map((c) => c.id), [3])
+})
+
+test('removeComment amb keepRoots manté el comentari del primer nivell encara que no tingui respostes', () => {
+  const [root] = removeComment([comment(1)], 1, { keepRoots: true })
+
+  assert.equal(root.deleted, true)
+  assert.deepEqual(root.replies, [])
 })
