@@ -4,6 +4,6 @@ import PageLayout from '../components/PageLayout.jsx'
 // ELIMINAR EN UN FUTUR !!! , esta ara mateix perque a App.jsx hi ha routes que no existeixen
 export default function PendingPage({ title }) {
   return (
-    <PageLayout title={title} description="Aquesta pantalla encara està en construcció." />
+    <PageLayout title="Page not found" description="The page you are looking for does not exist.">
   )
 }
