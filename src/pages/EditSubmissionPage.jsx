@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import { get, put } from '../api/apiClient.js'
 import PageLayout from '../components/PageLayout.jsx'
+import { editSubmissionErrors } from './editSubmissionErrors.js'
 import './EditSubmissionPage.css'
 
 export default function EditSubmissionPage({ id, currentUserId }) {
   const endpoint = '/api/submissions/' + id
   const [submission, setSubmission] = useState(null)
   const [loadError, setLoadError] = useState('')
-  const [saveError, setSaveError] = useState('')
+  const [errors, setErrors] = useState({})
   const [saved, setSaved] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
 
@@ -35,15 +36,15 @@ export default function EditSubmissionPage({ id, currentUserId }) {
     const url = submission.submission_type === 'url' ? fields.get('url').trim() : null
     const text = fields.get('text')
     setSaved(false)
-    setSaveError('')
+    setErrors({})
 
     if (!title) {
-      setSaveError('Enter a title.')
+      setErrors({ title: 'Enter a title.' })
       return
     }
 
     if (submission.submission_type === 'url' && !/^https?:\/\//i.test(url)) {
-      setSaveError('Enter a URL starting with http:// or https://.')
+      setErrors({ url: 'Enter a URL starting with http:// or https://.' })
       return
     }
 
@@ -52,7 +53,7 @@ export default function EditSubmissionPage({ id, currentUserId }) {
       await put(endpoint, { title, url: url || null, text })
       setSaved(true)
     } catch (error) {
-      setSaveError(error.message || 'Could not save your changes.')
+      setErrors(editSubmissionErrors(error))
     } finally {
       setIsSaving(false)
     }
@@ -70,21 +71,29 @@ export default function EditSubmissionPage({ id, currentUserId }) {
           <fieldset disabled={isSaving}>
             <label>
               Title
-              <input name="title" defaultValue={submission.title} required />
+              <input name="title" defaultValue={submission.title} required aria-invalid={Boolean(errors.title)}
+                aria-describedby={errors.title ? 'edit-title-error' : undefined} />
+              {errors.title && <span className="edit-post-error" id="edit-title-error">{errors.title}</span>}
             </label>
             {submission.submission_type === 'url' && (
               <label>
                 URL
-                <input type="url" name="url" defaultValue={submission.url ?? ''} required />
+                <input type="url" name="url" defaultValue={submission.url ?? ''} required
+                  aria-invalid={Boolean(errors.url || errors.existingId)}
+                  aria-describedby={errors.url ? 'edit-url-error' : errors.existingId ? 'edit-duplicate-error' : undefined} />
+                {errors.url && <span className="edit-post-error" id="edit-url-error">{errors.url}</span>}
               </label>
             )}
             <label>
               Text (optional)
-              <textarea name="text" rows={4} defaultValue={submission.text ?? ''} />
+              <textarea name="text" rows={4} defaultValue={submission.text ?? ''}
+                aria-invalid={Boolean(errors.text)} aria-describedby={errors.text ? 'edit-text-error' : undefined} />
+              {errors.text && <span className="edit-post-error" id="edit-text-error">{errors.text}</span>}
             </label>
             <button type="submit">{isSaving ? 'Saving…' : 'Save changes'}</button>
           </fieldset>
-          {saveError && <p className="edit-post-error" role="alert">{saveError}</p>}
+          {errors.submission && <p className="edit-post-error" id="edit-duplicate-error" role="alert">{errors.submission}</p>}
+          {errors.existingId && <a href={`/submissions/${errors.existingId}`}>View existing post</a>}
           <p role="status">{saved ? 'Changes saved.' : ''}</p>
         </form>
       )}
