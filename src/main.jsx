@@ -5,6 +5,7 @@ import { setApiKey } from './api/apiClient.js'
 import { createDemoUsers } from './config/demoUsers.js'
 import { getInitialUser } from './config/currentUser.js'
 import { CurrentUserProvider } from './context/CurrentUserProvider.jsx'
+import { BrowserRouter } from 'react-router'
 
 let users
 let configurationError
@@ -31,9 +32,11 @@ if (configurationError) {
   setApiKey(initialUser.apiKey)
 
   content = (
-    <CurrentUserProvider initialUser={initialUser} users={users}>
-      <App />
-    </CurrentUserProvider>
+    <BrowserRouter>
+      <CurrentUserProvider initialUser={initialUser} users={users}>
+        <App />
+      </CurrentUserProvider>
+    </BrowserRouter>
   )
 }
 

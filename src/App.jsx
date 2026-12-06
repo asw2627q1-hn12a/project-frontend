@@ -1,24 +1,47 @@
+import { Outlet, Route, Routes, Link } from 'react-router'
 import AppLayout from './components/AppLayout.jsx'
 import { UserSelector } from './components/UserSelector.jsx'
 import { useCurrentUser } from './hooks/useCurrentUser.js'
 import NewPostPage from './pages/NewPostPage.jsx'
+import NotFoundPage from './pages/NotFoundPage.jsx'
+import PendingPage from './pages/PendingPage.jsx'
 import './styles.css'
 
-function App() {
+
+function RootLayout() {
   const { currentUser } = useCurrentUser()
-  const isSubmitPage = ['/submit', '/submit/'].includes(globalThis.location?.pathname)
 
   return (
-    <AppLayout currentPage={isSubmitPage ? 'Submit' : 'Home'} account={(
+    <AppLayout account={(
       <div className="account-controls">
         <UserSelector />
-        <a className="account-profile" href={`/users/${currentUser.id}`}>
-          Profile de {currentUser.username}
-        </a>
+          <Link className="account-profile" to={`/users/${currentUser.id}`}>
+            Profile de {currentUser.username}
+          </Link>
       </div>
     )}>
-      {isSubmitPage && <NewPostPage />}
+      <Outlet />
     </AppLayout>
+  )
+}
+
+function App() {
+  return (
+    <Routes>
+      <Route element={<RootLayout />}>
+        <Route index element={<PendingPage title="Home" />} />
+        <Route path="newest" element={<PendingPage title="New" />} />
+        <Route path="search" element={<PendingPage title="Search" />} />
+        <Route path="ask" element={<PendingPage title="Ask" />} />
+        <Route path="submit" element={<NewPostPage />} />
+        <Route path="submissions/:id" element={<PendingPage title="Submission" />} />
+        <Route path="comments" element={<PendingPage title="Comments" />} />
+        <Route path="comments/:id" element={<PendingPage title="Comment" />} />
+        <Route path="threads" element={<PendingPage title="Threads" />} />
+        <Route path="users/:id" element={<PendingPage title="Profile" />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
   )
 }
 

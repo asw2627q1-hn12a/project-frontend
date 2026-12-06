@@ -59,9 +59,20 @@ select {
 }
 
 .site-name {
+  color: inherit;
+  text-decoration: none;
   font: 24px/1.15 var(--font-display);
   letter-spacing: -0.035em;
   white-space: nowrap;
+}
+
+.site-search input:focus {
+  outline: none;
+}
+
+.site-search:focus-within {
+  outline: 2px solid white;
+  outline-offset: 2px;
 }
 
 .site-search {
