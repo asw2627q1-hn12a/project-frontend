@@ -6,7 +6,7 @@ import { editSubmissionErrors } from './editSubmissionErrors.js'
 test('maps validation errors to the corresponding fields', () => {
   const error = new ApiError(422, 'Validation failed', { details: { title: ['cannot be blank'], url: ['is invalid'], text: ['is too long'] } })
   assert.deepEqual(editSubmissionErrors(error), {
-    submission: 'Validation failed', title: 'cannot be blank', url: 'is invalid', text: 'is too long',
+    submission: 'Please check the fields below.', title: 'cannot be blank', url: 'is invalid', text: 'is too long',
   })
 })
 
@@ -20,7 +20,7 @@ test('handles duplicate links with and without a valid existing post', () => {
 })
 
 test('handles authorization, missing posts, and network failures', () => {
-  assert.match(editSubmissionErrors(new ApiError(401, '', {})).submission, /demo user/)
+  assert.match(editSubmissionErrors(new ApiError(401, '', {})).submission, /API key is not valid/)
   assert.match(editSubmissionErrors(new ApiError(403, '', {})).submission, /author/)
   assert.match(editSubmissionErrors(new ApiError(404, '', {})).submission, /no longer exists/)
   assert.match(editSubmissionErrors(new TypeError('network')).submission, /Try again/)
