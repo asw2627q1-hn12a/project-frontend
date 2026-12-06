@@ -17,6 +17,8 @@ describe('Components JSX', async () => {
   await server.ssrLoadModule('/src/context/CurrentUserProvider.test.jsx')
   await server.ssrLoadModule('/src/components/UserSelector.test.jsx')
   await server.ssrLoadModule('/src/components/SubmissionRow.test.jsx')
+  await server.ssrLoadModule('/src/components/SubmissionList.test.jsx')
+  await server.ssrLoadModule('/src/components/RequestState.test.jsx')
   await server.ssrLoadModule('/src/components/VoteButton.test.jsx')
   await server.ssrLoadModule('/src/App.test.jsx')
 })

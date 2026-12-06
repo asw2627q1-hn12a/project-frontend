@@ -6,7 +6,8 @@ import NewPostPage from './pages/NewPostPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import PendingPage from './pages/PendingPage.jsx'
 import './styles.css'
-
+import SubmissionListPage from './pages/SubmissionListPage.jsx'
+import SearchPage from './pages/SearchPage.jsx'
 
 function RootLayout() {
   const { currentUser } = useCurrentUser()
@@ -29,9 +30,9 @@ function App() {
   return (
     <Routes>
       <Route element={<RootLayout />}>
-        <Route index element={<PendingPage title="Home" />} />
-        <Route path="newest" element={<PendingPage title="New" />} />
-        <Route path="search" element={<PendingPage title="Search" />} />
+        <Route index element={<SubmissionListPage title="Home" path="/api/submissions" />} />
+        <Route path="newest" element={<SubmissionListPage title="New" path="/api/newest" />} />
+        <Route path="search" element={<SearchPage />} />
         <Route path="ask" element={<PendingPage title="Ask" />} />
         <Route path="submit" element={<NewPostPage />} />
         <Route path="submissions/:id" element={<PendingPage title="Submission" />} />

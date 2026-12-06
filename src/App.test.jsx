@@ -69,6 +69,17 @@ test('/submit mostra el formulari de publicació', () => {
   assert.ok(renderAt('/submit').includes('<form class="new-post'))
 })
 
+test('la portada i /newest són llistats amb el títol del menú', () => {
+  assert.match(renderAt('/'), /<h1 class="page-title">Home<\/h1>/)
+  assert.match(renderAt('/newest'), /<h1 class="page-title">New<\/h1>/)
+})
+
+test('la pàgina de cerca mostra el text buscat o una indicació si està buida', () => {
+  assert.match(renderAt('/search?q=rails%20api'), /<h1 class="page-title">Search<\/h1><p class="page-description">Results for “rails api”<\/p>/)
+  assert.match(renderAt('/search'), /<p class="page-description">Write something in the search bar/)
+  assert.match(renderAt('/search?q=%20%20'), /<p class="page-description">Write something in the search bar/)
+})
+
 test('una ruta desconeguda mostra la pàgina 404 dins del layout', () => {
   const html = renderAt('/no-existeix')
 
