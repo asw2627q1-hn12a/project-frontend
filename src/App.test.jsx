@@ -118,3 +118,12 @@ test('un id invàlid mostra el 404 del recurs sense carregar res', () => {
     }
   }
 })
+
+test('/threads mostra els fils de l’usuari del selector mentre carreguen', () => {
+  for (const currentUser of users) {
+    const html = renderAt('/threads', currentUser)
+
+    assert.match(html, new RegExp(`<h1 class="page-title">Threads</h1><p class="page-description">Comments by ${currentUser.username} and their replies.</p></header><p class="request-state" role="status">Loading…</p>`))
+  }
+  assert.deepEqual(currentLinks(renderAt('/threads')), ['/threads'])
+})

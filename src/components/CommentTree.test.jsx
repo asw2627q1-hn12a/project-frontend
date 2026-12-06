@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router'
 import { CurrentUserContext } from '../context/CurrentUserContext.js'
+import CommentContext from './CommentContext.jsx'
 import CommentItem from './CommentItem.jsx'
 import CommentTree from './CommentTree.jsx'
 
@@ -109,4 +110,12 @@ test('renderAfter mostra el contingut sota el comentari i abans de les respostes
 
   assert.match(html, /Comentari 1<\/p><\/div><\/article><form>reply to 1<\/form><ul class="comment-tree">.*Comentari 2/)
   assert.equal(html.match(/<form>/g).length, 1)
+})
+
+test('CommentContext enllaça a la submission i, si és una resposta, al comentari pare', () => {
+  const root = render(<CommentContext comment={comment(1)} />)
+  const reply = render(<CommentContext comment={comment(2, [], { parent_id: 1 })} />)
+
+  assert.match(root, /^<nav class="comment-context" aria-label="Comment context"><a href="\/submissions\/7"[^>]*>View post<\/a><\/nav>$/)
+  assert.match(reply, /View post<\/a><span><span class="comment-separator" aria-hidden="true">\|<\/span><a href="\/comments\/1"[^>]*>Parent comment<\/a><\/span><\/nav>$/)
 })

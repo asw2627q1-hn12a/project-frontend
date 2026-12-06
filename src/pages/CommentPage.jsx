@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { isNotFound } from '../api/apiClient.js'
+import CommentContext from '../components/CommentContext.jsx'
 import CommentThread from '../components/CommentThread.jsx'
 import PageLayout from '../components/PageLayout.jsx'
 import RequestState from '../components/RequestState.jsx'
@@ -8,7 +9,6 @@ import { useApiData } from '../hooks/useApiData.js'
 import { addComment, removeComment, replaceComment } from '../utils/commentTree.js'
 import { parseId } from '../utils/routeParams.js'
 import NotFoundPage from './NotFoundPage.jsx'
-import './CommentPage.css'
 
 /*
  * Detall d'un comentari: /comments/:id → GET /api/comments/{id}.
@@ -46,15 +46,7 @@ function CommentDetail({ comment }) {
 
   return (
     <>
-      <nav className="comment-context" aria-label="Comment context">
-        <Link to={`/submissions/${comment.submission_id}`}>View post</Link>
-        {comment.parent_id && (
-          <span>
-            <span className="comment-separator" aria-hidden="true">|</span>
-            <Link to={`/comments/${comment.parent_id}`}>Parent comment</Link>
-          </span>
-        )}
-      </nav>
+      <CommentContext comment={comment} />
 
       <CommentThread
         submissionId={comment.submission_id}
