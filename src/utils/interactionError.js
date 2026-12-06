@@ -1,6 +1,6 @@
 import { ApiError } from '../api/apiClient.js'
 
-export function interactionErrors(error, { action = 'vote', resourceType = 'submission' } = {}) {
+export function describeInteractionError(error, { action = 'vote', resourceType = 'submission' } = {}) {
   const fallback = { message: 'Could not complete the action. Try again.' }
   if (!(error instanceof ApiError)) return fallback
   if (error.status === 401) return { message: "The demo user's API key is not valid." }
@@ -8,7 +8,7 @@ export function interactionErrors(error, { action = 'vote', resourceType = 'subm
     if (action !== 'vote') return fallback
     return {
       message: resourceType === 'comment'
-        ? "You can't vote for a deleted comment."
+        ? "You can't vote for your own or a deleted comment."
         : "You can't vote for your own post.",
     }
   }

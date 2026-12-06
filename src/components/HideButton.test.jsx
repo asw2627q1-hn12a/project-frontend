@@ -38,7 +38,7 @@ test('el clic per amagar fa POST i crida onHidden', async () => {
   assert.equal(fetchMock.mock.calls[0].arguments[1].method, 'POST')
   assert.equal(callbacks, 1)
   assert.equal(pending, false)
-  assert.equal(error, false)
+  assert.equal(error, '')
 })
 
 test('el clic per desfer hide fa DELETE i crida onUnhidden', async () => {
@@ -90,7 +90,7 @@ test('el 409 en amagar crida onHidden sense mostrar cap missatge', async () => {
     setError: (value) => { error = value },
   })
   assert.equal(hidden, 1)
-  assert.equal(error, false)
+  assert.equal(error, '')
 })
 
 test('el 409 en desfer hide crida onUnhidden sense mostrar cap missatge', async () => {
@@ -102,7 +102,7 @@ test('el 409 en desfer hide crida onUnhidden sense mostrar cap missatge', async 
     setError: (value) => { error = value },
   })
   assert.equal(unhidden, 1)
-  assert.equal(error, false)
+  assert.equal(error, '')
 })
 
 test('un error de xarxa mostra el missatge genèric', async () => {

@@ -1,4 +1,5 @@
 .vote-control {
+  position: relative;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
@@ -25,9 +26,13 @@
 
 .vote-error {
   position: absolute;
-  width: max-content;
+  top: 100%;
+  left: 0;
+  z-index: 1;
+  padding: 4px 8px;
+  border: 1px solid var(--color-border);
+  background: var(--color-paper);
   max-width: 24rem;
-  margin-top: 1.5rem;
   color: #a12622;
   font-size: 0.75rem;
 }

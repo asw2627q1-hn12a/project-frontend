@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { hideSubmission, unhideSubmission } from '../api/hide.js'
-import { interactionErrors } from './interactionErrors.js'
+import { describeInteractionError } from '../utils/interactionError.js'
 import './HideButton.css'
 
 // eslint-disable-next-line react-refresh/only-export-components -- Export necessari per provar el manejador del clic.
 export async function handleHideClick({ id, hidden, onHidden, onUnhidden, setPending, setError }) {
   setPending(true)
-  setError(false)
+  setError('')
   try {
     if (hidden) {
       await unhideSubmission(id)
@@ -16,7 +16,7 @@ export async function handleHideClick({ id, hidden, onHidden, onUnhidden, setPen
       onHidden?.()
     }
   } catch (error) {
-    const result = interactionErrors(error, { action: hidden ? 'unhide' : 'hide' })
+    const result = describeInteractionError(error, { action: hidden ? 'unhide' : 'hide' })
     if (typeof result.hidden === 'boolean') {
       if (hidden) onUnhidden?.()
       else onHidden?.()
@@ -30,7 +30,7 @@ export async function handleHideClick({ id, hidden, onHidden, onUnhidden, setPen
 
 export default function HideButton({ id, hidden, onHidden, onUnhidden }) {
   const [pending, setPending] = useState(false)
-  const [error, setError] = useState(false)
+  const [error, setError] = useState('')
 
   async function handleClick() {
     if (pending) return
