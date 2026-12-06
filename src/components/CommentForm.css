@@ -1,0 +1,122 @@
+.comment-form {
+  max-width: 72ch;
+  margin: 8px 0 12px;
+}
+
+.comment-form-fields {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.comment-form textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 11px;
+  border: 1px solid var(--color-border);
+  background: var(--color-input);
+  color: var(--color-text);
+  resize: vertical;
+}
+
+.comment-form [aria-invalid='true'] {
+  border-color: #9c2c2c;
+}
+
+.comment-form-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.comment-form-submit {
+  padding: 6px 14px;
+  border: 1px solid var(--color-primary);
+  background: var(--color-primary);
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.comment-form-submit:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.comment-form-cancel {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--color-muted);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.comment-form-error {
+  margin: 8px 0 0;
+  color: #9c2c2c;
+  font-size: 14px;
+}
+
+/* Enllaç "reply" de la línia de detalls d'un comentari, amb aspecte d'enllaç. */
+.comment-action {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.comment-action:hover:not(:disabled) {
+  color: var(--color-primary-dark);
+}
+
+/* Mentre una petició del fil espera la resposta, no es pot obrir cap altra acció. */
+.comment-action:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Confirmació per esborrar un comentari. */
+.comment-confirm {
+  max-width: 72ch;
+  margin: 4px 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  background: var(--color-input);
+}
+
+.comment-confirm-question {
+  margin: 0 0 8px;
+}
+
+.comment-confirm-delete {
+  padding: 6px 14px;
+  border: 1px solid #9c2c2c;
+  background: #9c2c2c;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.comment-confirm-delete:disabled,
+.comment-form-cancel:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+/* El formulari de resposta i la confirmació queden alineats amb el text del comentari (columna de vot de 20px + 6px). */
+.comment-after {
+  padding-left: 26px;
+}
+
+@media (max-width: 700px) {
+  .comment-after {
+    padding-left: 24px;
+  }
+}
