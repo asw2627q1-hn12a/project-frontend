@@ -6,7 +6,7 @@ import RequestState from '../components/RequestState.jsx'
 import { useApiData } from '../hooks/useApiData.js'
 import { useCurrentUser } from '../hooks/useCurrentUser.js'
 import { addComment, removeFromThreads, replaceComment } from '../utils/commentTree.js'
-import './ThreadsPage.css'
+import './commentList.css'
 
 /*
  * Threads: /threads → GET /api/threads, amb la clau de l'usuari del selector.
@@ -38,9 +38,9 @@ function ThreadList({ threads: initialThreads }) {
   if (threads.length === 0) return <p className="empty-state">There are no comments yet.</p>
 
   return (
-    <ol className="thread-list">
+    <ol className="comment-list">
       {threads.map((thread) => (
-        <li key={thread.id} className="thread">
+        <li key={thread.id} className="comment-list-item">
           <CommentContext comment={thread} />
           <CommentThread
             submissionId={thread.submission_id}
