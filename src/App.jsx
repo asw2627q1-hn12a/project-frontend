@@ -29,7 +29,7 @@ function App() {
   return (
     <Routes>
       <Route element={<RootLayout />}>
-        <Route index element={<PendingPage title="Top" />} />
+        <Route index element={<PendingPage title="Home" />} />
         <Route path="newest" element={<PendingPage title="New" />} />
         <Route path="search" element={<PendingPage title="Search" />} />
         <Route path="ask" element={<PendingPage title="Ask" />} />
