@@ -1,0 +1,32 @@
+.hide-control {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.hide-button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.hide-button:hover:not(:disabled) {
+  color: var(--color-primary-dark);
+  text-decoration: underline;
+}
+
+.hide-button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.hide-error {
+  position: absolute;
+  width: max-content;
+  max-width: 24rem;
+  margin-top: 1.5rem;
+  color: #a12622;
+  font-size: 0.75rem;
+}
