@@ -33,7 +33,7 @@ function App() {
         <Route index element={<SubmissionListPage title="Home" path="/api/submissions" />} />
         <Route path="newest" element={<SubmissionListPage title="New" path="/api/newest" />} />
         <Route path="search" element={<SearchPage />} />
-        <Route path="ask" element={<PendingPage title="Ask" />} />
+        <Route path="ask" element={<SubmissionListPage title="Ask" path="/api/ask" />} />
         <Route path="submit" element={<NewPostPage />} />
         <Route path="submissions/:id" element={<PendingPage title="Submission" />} />
         <Route path="comments" element={<PendingPage title="Comments" />} />
