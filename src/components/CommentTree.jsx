@@ -1,0 +1,29 @@
+import CommentItem from './CommentItem.jsx'
+import './CommentTree.css'
+
+/*
+ * Arbre de comentaris tal com el retorna l'API (esquema CommentTree): cada comentari amb les seves
+ * respostes a replies, recursivament i en l'ordre de l'API (els més antics primer).
+ * Ús: <CommentTree comments={submission.comments} />
+ * Un comentari eliminat manté el seu lloc i les seves respostes.
+ * renderFavorite i renderActions són opcionals: reben el comentari i retornen el contingut dels
+ * espais favorite i actions de CommentItem (#111, #112, #130...).
+ */
+export default function CommentTree({ comments, renderFavorite, renderActions }) {
+  return (
+    <ul className="comment-tree">
+      {comments.map((comment) => (
+        <li key={comment.id}>
+          <CommentItem
+            comment={comment}
+            favorite={renderFavorite?.(comment)}
+            actions={renderActions?.(comment)}
+          />
+          {comment.replies?.length > 0 && (
+            <CommentTree comments={comment.replies} renderFavorite={renderFavorite} renderActions={renderActions} />
+          )}
+        </li>
+      ))}
+    </ul>
+  )
+}

@@ -1,0 +1,18 @@
+/* Text d'una submission Ask, alineat amb el títol de SubmissionRow (columnes de rank i de vot i els seus espais). */
+.submission-text {
+  max-width: 72ch;
+  margin: 10px 0 0;
+  padding-left: 32px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.submission-comments {
+  margin-top: 20px;
+}
+
+@media (max-width: 700px) {
+  .submission-text {
+    padding-left: 30px;
+  }
+}
