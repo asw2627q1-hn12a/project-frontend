@@ -80,6 +80,19 @@ test('la pàgina de cerca mostra el text buscat o una indicació si està buida'
   assert.match(renderAt('/search?q=%20%20'), /<p class="page-description">Write something in the search bar/)
 })
 
+test('els llistats mostren Loading… fins que arriba la resposta de l’API', () => {
+  for (const path of ['/', '/newest', '/ask', '/search?q=rails']) {
+    assert.ok(renderAt(path).includes('<p class="request-state" role="status">Loading…</p>'), path)
+  }
+  assert.ok(!renderAt('/search').includes('Loading…'))
+})
+
+test('la portada, /newest i /ask són llistats amb el títol del menú', () => {
+  assert.match(renderAt('/'), /<h1 class="page-title">Home<\/h1>/)
+  assert.match(renderAt('/newest'), /<h1 class="page-title">New<\/h1>/)
+  assert.match(renderAt('/ask'), /<h1 class="page-title">Ask<\/h1>/)
+})
+
 test('una ruta desconeguda mostra la pàgina 404 dins del layout', () => {
   const html = renderAt('/no-existeix')
 
