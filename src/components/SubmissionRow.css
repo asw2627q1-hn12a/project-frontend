@@ -1,0 +1,100 @@
+.submission-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.submission-row {
+  display: grid;
+  grid-template-columns: auto 20px minmax(0, 1fr);
+  column-gap: 6px;
+  align-items: start;
+  max-width: 72ch;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.submission-rank {
+  min-width: 2ch;
+  color: var(--color-muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.submission-vote {
+  grid-column: 2;
+  display: flex;
+  justify-content: center;
+}
+
+.submission-body {
+  grid-column: 3;
+  min-width: 0;
+}
+
+.submission-title-line {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.submission-title {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.submission-title:hover {
+  text-decoration: underline;
+}
+
+.submission-title:visited {
+  color: var(--color-muted);
+}
+
+.submission-domain {
+  margin-left: 6px;
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.submission-meta {
+  margin: 2px 0 0;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.submission-meta a {
+  color: inherit;
+}
+
+/* Cada element de la línia de detalls es manté sencer en pantalles estretes. */
+.submission-meta > * {
+  white-space: nowrap;
+}
+
+.submission-meta a:hover {
+  color: var(--color-primary-dark);
+}
+
+.submission-separator {
+  margin-inline: 6px;
+}
+
+@media (max-width: 700px) {
+  .submission-row {
+    grid-template-columns: auto 18px minmax(0, 1fr);
+    padding: 10px 0;
+  }
+
+  .submission-title-line {
+    font-size: 16px;
+  }
+
+  /* Objectius tàctils més grans per als enllaços de la línia de detalls. */
+  .submission-meta {
+    line-height: 2;
+  }
+}

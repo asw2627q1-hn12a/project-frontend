@@ -10,18 +10,20 @@ export function validateNewPost(title, url, isLink) {
   return errors
 }
 
-export function newPostErrors(error, isLink) {
-  if (!(error instanceof ApiError)) return { submission: 'Could not publish the post. Try again.' }
+export function submissionErrors(error, { fields, fallback, editing = false }) {
+  if (!(error instanceof ApiError)) return { submission: fallback }
   if (error.status === 401) return { submission: "The demo user's API key is not valid." }
+  if (editing && error.status === 403) return { submission: 'Only the author can edit this post.' }
+  if (editing && error.status === 404) return { submission: 'This post no longer exists.' }
   if (error.status === 409) {
     const existingId = error.body?.existing_submission_id
-    if (Number.isSafeInteger(existingId) && existingId > 0) {
-      return { submission: 'This link has already been posted.', existingId }
+    if (editing || (Number.isSafeInteger(existingId) && existingId > 0)) {
+      return { submission: 'This link has already been posted.', ...(Number.isSafeInteger(existingId) && existingId > 0 ? { existingId } : {}) }
     }
   }
   if (error.status === 422) {
     const errors = { submission: 'Please check the fields below.' }
-    for (const field of ['title', isLink ? 'url' : 'text']) {
+    for (const field of fields) {
       const messages = error.details?.[field]
       if (Array.isArray(messages)) {
         const message = messages.filter((value) => typeof value === 'string').join(' ')
@@ -30,5 +32,9 @@ export function newPostErrors(error, isLink) {
     }
     return errors
   }
-  return { submission: error.message }
+  return { submission: error.message || fallback }
+}
+
+export function newPostErrors(error, isLink) {
+  return submissionErrors(error, { fields: ['title', isLink ? 'url' : 'text'], fallback: 'Could not publish the post. Try again.' })
 }

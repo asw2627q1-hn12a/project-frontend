@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { get, put } from '../api/apiClient.js'
 import PageLayout from '../components/PageLayout.jsx'
+import { validateNewPost } from './newPostForm.js'
 import { editSubmissionErrors } from './editSubmissionErrors.js'
 import './EditSubmissionPage.css'
 
@@ -20,7 +21,7 @@ export default function EditSubmissionPage({ id, currentUserId }) {
         if (!controller.signal.aborted) setSubmission(data)
       },
       (error) => {
-        if (!controller.signal.aborted) setLoadError(error.message)
+        if (!controller.signal.aborted) setLoadError(error.status === 404 ? editSubmissionErrors(error).submission : 'Could not load this post. Try again.')
       },
     )
 
@@ -38,13 +39,9 @@ export default function EditSubmissionPage({ id, currentUserId }) {
     setSaved(false)
     setErrors({})
 
-    if (!title) {
-      setErrors({ title: 'Enter a title.' })
-      return
-    }
-
-    if (submission.submission_type === 'url' && !/^https?:\/\//i.test(url)) {
-      setErrors({ url: 'Enter a URL starting with http:// or https://.' })
+    const validationErrors = validateNewPost(title, url || '', submission.submission_type === 'url')
+    if (Object.keys(validationErrors).length) {
+      setErrors(validationErrors)
       return
     }
 
@@ -67,7 +64,7 @@ export default function EditSubmissionPage({ id, currentUserId }) {
         <p role="alert">Only the author can edit this post.</p>
       )}
       {submission && submission.author?.id === currentUserId && (
-        <form className="edit-post-form" onSubmit={handleSubmit} aria-busy={isSaving}>
+        <form className="edit-post-form" onSubmit={handleSubmit} noValidate aria-busy={isSaving}>
           <fieldset disabled={isSaving}>
             <label>
               Title
@@ -80,7 +77,7 @@ export default function EditSubmissionPage({ id, currentUserId }) {
                 URL
                 <input type="url" name="url" defaultValue={submission.url ?? ''} required
                   aria-invalid={Boolean(errors.url || errors.existingId)}
-                  aria-describedby={errors.url ? 'edit-url-error' : errors.existingId ? 'edit-duplicate-error' : undefined} />
+                  aria-describedby={errors.url ? 'edit-url-error' : errors.existingId ? 'edit-form-error' : undefined} />
                 {errors.url && <span className="edit-post-error" id="edit-url-error">{errors.url}</span>}
               </label>
             )}
@@ -92,7 +89,7 @@ export default function EditSubmissionPage({ id, currentUserId }) {
             </label>
             <button type="submit">{isSaving ? 'Saving…' : 'Save changes'}</button>
           </fieldset>
-          {errors.submission && <p className="edit-post-error" id="edit-duplicate-error" role="alert">{errors.submission}</p>}
+          {errors.submission && <p className="edit-post-error" id="edit-form-error" role="alert">{errors.submission}</p>}
           {errors.existingId && <a href={`/submissions/${errors.existingId}`}>View existing post</a>}
           <p role="status">{saved ? 'Changes saved.' : ''}</p>
         </form>

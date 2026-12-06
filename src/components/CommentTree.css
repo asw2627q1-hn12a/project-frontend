@@ -1,0 +1,71 @@
+.comment-tree {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Cada nivell de respostes queda sagnat respecte del comentari pare. */
+.comment-tree .comment-tree {
+  margin-left: 9px;
+  padding-left: 14px;
+  border-left: 1px solid var(--color-border);
+}
+
+.comment {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  column-gap: 6px;
+  align-items: start;
+  max-width: 72ch;
+  padding: 8px 0;
+}
+
+.comment-vote {
+  display: flex;
+  justify-content: center;
+}
+
+.comment-content {
+  min-width: 0;
+}
+
+.comment-meta {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.comment-meta a {
+  color: inherit;
+}
+
+.comment-meta a:hover {
+  color: var(--color-primary-dark);
+}
+
+.comment-separator {
+  margin-inline: 6px;
+}
+
+/* Conserva els salts de línia del text i parteix les paraules o URLs massa llargues. */
+.comment-text {
+  margin: 2px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+  .comment-tree .comment-tree {
+    margin-left: 4px;
+    padding-left: 8px;
+  }
+
+  .comment {
+    grid-template-columns: 18px minmax(0, 1fr);
+  }
+
+  /* Objectius tàctils més grans per als enllaços de la línia de detalls. */
+  .comment-meta {
+    line-height: 2;
+  }
+}

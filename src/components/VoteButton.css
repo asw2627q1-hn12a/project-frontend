@@ -1,0 +1,33 @@
+.vote-control {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.vote-button {
+  border: 0;
+  padding: 2px 4px;
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+  line-height: 1;
+}
+
+.vote-button:hover:not(:disabled),
+.vote-button.is-voted {
+  color: var(--color-primary-dark);
+}
+
+.vote-button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.vote-error {
+  position: absolute;
+  width: max-content;
+  max-width: 24rem;
+  margin-top: 1.5rem;
+  color: #a12622;
+  font-size: 0.75rem;
+}
