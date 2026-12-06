@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { addComment, removeComment, replaceComment } from './commentTree.js'
+import { addComment, removeComment, removeFromThreads, replaceComment } from './commentTree.js'
 
 const comment = (id, parentId = null, replies = []) => ({ id, parent_id: parentId, body: `Comentari ${id}`, replies })
 
@@ -83,4 +83,21 @@ test('removeComment amb keepRoots manté el comentari del primer nivell encara q
 
   assert.equal(root.deleted, true)
   assert.deepEqual(root.replies, [])
+})
+
+test('removeFromThreads treu el fil sencer si s’esborra el comentari que l’encapçala', () => {
+  const threads = [comment(1, null, [comment(2, 1)]), comment(3)]
+
+  assert.deepEqual(removeFromThreads(threads, 1).map((c) => c.id), [3])
+})
+
+test('removeFromThreads esborra una resposta dins del fil i manté el fil', () => {
+  const threads = [comment(1, null, [comment(2, 1, [comment(3, 2)]), comment(4, 1)])]
+
+  const [thread] = removeFromThreads(threads, 2)
+
+  assert.equal(thread.id, 1)
+  assert.equal(thread.replies[0].deleted, true)
+  assert.deepEqual(thread.replies[0].replies.map((c) => c.id), [3])
+  assert.deepEqual(removeFromThreads(threads, 4)[0].replies.map((c) => c.id), [2])
 })

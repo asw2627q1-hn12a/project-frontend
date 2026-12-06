@@ -50,3 +50,16 @@ export function removeComment(comments, id, { keepRoots = false } = {}) {
 function sameComments(a, b) {
   return a.length === b.length && a.every((comment, index) => comment === b[index])
 }
+
+/*
+ * removeComment per a /threads, on cada element és un fil que comença amb un comentari propi.
+ * GET /api/threads no fa començar cap fil amb un comentari propi esborrat, així que si s'esborra
+ * el comentari que encapçala un fil, es treu el fil sencer. Si s'esborra una resposta, es fa com a
+ * removeComment, mantenint sempre el comentari de cada fil.
+ * (En recarregar, una resposta pròpia d'aquell fil passaria a encapçalar-ne un de nou.)
+ */
+export function removeFromThreads(threads, id) {
+  return threads.some((thread) => thread.id === id)
+    ? threads.filter((thread) => thread.id !== id)
+    : removeComment(threads, id, { keepRoots: true })
+}

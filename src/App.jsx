@@ -10,6 +10,7 @@ import './styles.css'
 import SubmissionListPage from './pages/SubmissionListPage.jsx'
 import SearchPage from './pages/SearchPage.jsx'
 import SubmissionPage from './pages/SubmissionPage.jsx'
+import ThreadsPage from './pages/ThreadsPage.jsx'
 
 function RootLayout() {
   const { currentUser } = useCurrentUser()
@@ -40,7 +41,7 @@ function App() {
         <Route path="submissions/:id" element={<SubmissionPage />} />
         <Route path="comments" element={<PendingPage title="Comments" />} />
         <Route path="comments/:id" element={<CommentPage />} />
-        <Route path="threads" element={<PendingPage title="Threads" />} />
+        <Route path="threads" element={<ThreadsPage />} />
         <Route path="users/:id" element={<PendingPage title="Profile" />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
