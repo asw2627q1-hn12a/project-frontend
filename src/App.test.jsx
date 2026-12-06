@@ -11,6 +11,8 @@ const users = [
   { id: 33, username: 'matz', apiKey: 'test-matz-key' },
 ]
 
+const menuLinks = ['/', '/newest', '/threads', '/comments', '/ask', '/submit']
+
 function renderAt(path, currentUser = users[0]) {
   return renderToStaticMarkup(
     <MemoryRouter initialEntries={[path]}>
@@ -21,24 +23,50 @@ function renderAt(path, currentUser = users[0]) {
   )
 }
 
+// Enllaços del menú marcats com a pàgina actual (NavLink posa aria-current="page").
+function currentLinks(html) {
+  return [...html.matchAll(/<a aria-current="page" class="sidebar-item[^"]*" href="([^"]*)"/g)].map((match) => match[1])
+}
+
 test('l’espai account mostra el selector i l’enllaç Profile de l’usuari actiu', () => {
   for (const currentUser of users) {
     const html = renderAt('/', currentUser)
 
     assert.match(html, /class="sidebar-account"><div class="account-controls">/)
     assert.ok(html.includes('id="current-user"'))
-    assert.ok(html.includes(`href="/users/${currentUser.id}">Profile de ${currentUser.username}</a>`))
-    assert.match(html, /href="\/" aria-current="page"/)
+    assert.match(html, new RegExp(`href="/users/${currentUser.id}"[^>]*>Profile de ${currentUser.username}</a>`))
     for (const user of users) assert.ok(!html.includes(user.apiKey))
   }
 })
 
-test('/submit mostra el formulari de publicació i el marca al menú', () => {
-  const html = renderAt('/submit')
+test('el menú enllaça totes les seccions i només marca la ruta actual', () => {
+  for (const path of menuLinks) {
+    const html = renderAt(path)
 
-  assert.match(html, /href="\/submit" aria-current="page"/)
-  assert.doesNotMatch(html, /href="\/" aria-current="page"/)
-  assert.ok(html.includes('<form'))
+    for (const href of menuLinks) assert.ok(html.includes(`href="${href}"`), `falta l’enllaç ${href}`)
+    assert.deepEqual(currentLinks(html), [path])
+  }
+})
+
+test('les subrutes marquen la secció pare però Home només es marca a la portada', () => {
+  assert.deepEqual(currentLinks(renderAt('/comments/5')), ['/comments'])
+  assert.deepEqual(currentLinks(renderAt('/users/11')), [])
+})
+
+test('el nom del lloc enllaça a la portada', () => {
+  assert.match(renderAt('/newest'), /<a class="site-name" href="\/"/)
+})
+
+test('la barra de cerca és un formulari actiu i mostra la cerca de la URL', () => {
+  const html = renderAt('/search?q=rails%20api')
+
+  assert.match(html, /<form class="site-search" role="search">/)
+  assert.match(html, /<input type="search"[^>]*name="q" value="rails api"/)
+  assert.doesNotMatch(html, /name="q"[^>]*disabled/)
+})
+
+test('/submit mostra el formulari de publicació', () => {
+  assert.ok(renderAt('/submit').includes('<form class="new-post'))
 })
 
 test('una ruta desconeguda mostra la pàgina 404 dins del layout', () => {

@@ -1,4 +1,4 @@
-import { Outlet, Route, Routes, useLocation } from 'react-router'
+import { Outlet, Route, Routes, Link } from 'react-router'
 import AppLayout from './components/AppLayout.jsx'
 import { UserSelector } from './components/UserSelector.jsx'
 import { useCurrentUser } from './hooks/useCurrentUser.js'
@@ -7,21 +7,17 @@ import NotFoundPage from './pages/NotFoundPage.jsx'
 import PendingPage from './pages/PendingPage.jsx'
 import './styles.css'
 
-// Pàgina marcada al menú segons la ruta actual (el #96 ho substituirà per NavLink).
-const menuPages = { '/': 'Home', '/submit': 'Submit' }
 
 function RootLayout() {
   const { currentUser } = useCurrentUser()
-  const { pathname } = useLocation()
-  const currentPage = menuPages[pathname.replace(/(.)\/+$/, '$1')]
 
   return (
-    <AppLayout currentPage={currentPage} account={(
+    <AppLayout account={(
       <div className="account-controls">
         <UserSelector />
-        <a className="account-profile" href={`/users/${currentUser.id}`}>
-          Profile de {currentUser.username}
-        </a>
+          <Link className="account-profile" to={`/users/${currentUser.id}`}>
+            Profile de {currentUser.username}
+          </Link>
       </div>
     )}>
       <Outlet />

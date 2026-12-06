@@ -1,46 +1,39 @@
-const navigationItems = ['New', 'Threads', 'Comments', 'Ask']
+import { Link, NavLink } from 'react-router'
+import SearchBar from './SearchBar.jsx'
 
-export default function AppLayout({ children, account, currentPage = 'Home' }) {
+const navigationItems = [
+  { to: '/newest', label: 'New' },
+  { to: '/threads', label: 'Threads' },
+  { to: '/comments', label: 'Comments' },
+  { to: '/ask', label: 'Ask' },
+]
+
+export default function AppLayout({ children, account }) {
   return (
     <div className="app">
       <header className="site-header">
-        <span className="site-name">Hacker News</span>
-        <div className="site-search">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-            <circle cx="10.5" cy="10.5" r="6.5" />
-            <path d="m16 16 4 4" strokeLinecap="round" />
-          </svg>
-          <input type="search" aria-label="Search posts" placeholder="Search posts" disabled />
-        </div>
+        <Link className="site-name" to="/">Hacker News</Link>
+        <SearchBar />
       </header>
 
       <aside className="sidebar">
         <nav aria-label="Main navigation">
           <ul className="sidebar-menu">
             <li>
-              <a className="sidebar-item" href="/" aria-current={currentPage === 'Home' ? 'page' : undefined}>
+              <NavLink className="sidebar-item" to="/" end>
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M3 10.5 12 3l9 7.5M5 9v11h5v-6h4v6h5V9" />
                 </svg>
                 Home
-              </a>
+              </NavLink>
             </li>
-            {navigationItems.map((label) => (
-              <li key={label}>
-                <button
-                  type="button"
-                  className="sidebar-item"
-                  aria-current={currentPage === label ? 'page' : undefined}
-                  disabled
-                >
-                  {label}
-                </button>
+            {navigationItems.map(({ to, label }) => (
+              <li key={to}>
+                <NavLink className="sidebar-item" to={to}>{label}</NavLink>
               </li>
             ))}
             <li>
-              <a className="sidebar-item" href="/submit" aria-current={currentPage === 'Submit' ? 'page' : undefined}>
-                Submit
-              </a>
+              <NavLink className="sidebar-item" to="/submit">Submit</NavLink>
             </li>
           </ul>
         </nav>
