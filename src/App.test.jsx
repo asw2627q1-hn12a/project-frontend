@@ -69,6 +69,11 @@ test('/submit mostra el formulari de publicació', () => {
   assert.ok(renderAt('/submit').includes('<form class="new-post'))
 })
 
+test('la portada i /newest són llistats amb el títol del menú', () => {
+  assert.match(renderAt('/'), /<h1 class="page-title">Home<\/h1>/)
+  assert.match(renderAt('/newest'), /<h1 class="page-title">New<\/h1>/)
+})
+
 test('una ruta desconeguda mostra la pàgina 404 dins del layout', () => {
   const html = renderAt('/no-existeix')
 
