@@ -53,13 +53,26 @@ function sameComments(a, b) {
 
 /*
  * removeComment per a /threads, on cada element és un fil que comença amb un comentari propi.
- * GET /api/threads no fa començar cap fil amb un comentari propi esborrat, així que si s'esborra
- * el comentari que encapçala un fil, es treu el fil sencer. Si s'esborra una resposta, es fa com a
- * removeComment, mantenint sempre el comentari de cada fil.
- * (En recarregar, una resposta pròpia d'aquell fil passaria a encapçalar-ne un de nou.)
+ * Fa el mateix que GET /api/threads en recarregar: un fil comença amb un comentari propi no esborrat
+ * que no té cap altre comentari propi no esborrat per sobre.
+ *  - Si s'esborra el comentari que encapçala un fil, el fil es treu i les respostes pròpies que hi
+ *    havia a dins (les que no estan dins d'una altra resposta pròpia) passen a encapçalar un fil
+ *    nou, amb les seves respostes, ordenat per data com la resta (els més nous primer).
+ *  - Si s'esborra una resposta, es fa com a removeComment, mantenint sempre el comentari de cada fil.
  */
-export function removeFromThreads(threads, id) {
-  return threads.some((thread) => thread.id === id)
-    ? threads.filter((thread) => thread.id !== id)
-    : removeComment(threads, id, { keepRoots: true })
+export function removeFromThreads(threads, id, currentUserId) {
+  const removed = threads.find((thread) => thread.id === id)
+  if (!removed) return removeComment(threads, id, { keepRoots: true })
+
+  return [...threads.filter((thread) => thread.id !== id), ...ownThreadRoots(removed.replies, currentUserId)]
+    .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+}
+
+// Comentaris propis no esborrats d'aquestes respostes que no tenen cap altre comentari propi per sobre.
+function ownThreadRoots(comments, currentUserId) {
+  return comments.flatMap((comment) => (
+    comment.author?.id === currentUserId && !comment.deleted
+      ? [comment]
+      : ownThreadRoots(comment.replies, currentUserId)
+  ))
 }

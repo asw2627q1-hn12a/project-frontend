@@ -85,19 +85,55 @@ test('removeComment amb keepRoots manté el comentari del primer nivell encara q
   assert.deepEqual(root.replies, [])
 })
 
-test('removeFromThreads treu el fil sencer si s’esborra el comentari que l’encapçala', () => {
-  const threads = [comment(1, null, [comment(2, 1)]), comment(3)]
+// Comentaris amb autor i data per a /threads: l'usuari del selector és 11.
+const me = { id: 11, username: 'pg' }
+const other = { id: 22, username: 'dhh' }
+const threadComment = (id, parentId, author, minutesAgo, replies = []) => ({
+  ...comment(id, parentId, replies),
+  author,
+  deleted: false,
+  created_at: new Date(Date.UTC(2026, 11, 6, 12, 0) - minutesAgo * 60 * 1000).toISOString(),
+})
 
-  assert.deepEqual(removeFromThreads(threads, 1).map((c) => c.id), [3])
+test('removeFromThreads treu el fil sencer si el comentari que l’encapçala no té respostes pròpies', () => {
+  const threads = [threadComment(1, null, me, 1, [threadComment(2, 1, other, 0)]), threadComment(3, null, me, 5)]
+
+  assert.deepEqual(removeFromThreads(threads, 1, me.id).map((c) => c.id), [3])
+})
+
+test('removeFromThreads converteix en fils les respostes pròpies del fil esborrat, ordenats per data', () => {
+  // Fil 1 (fa 10 min): resposta d'un altre (2) amb una resposta pròpia (3, fa 2 min) que en té una altra de pròpia (4),
+  // i una resposta pròpia directa (5, fa 8 min). Fil 6 (fa 5 min).
+  const threads = [
+    threadComment(6, null, me, 5),
+    threadComment(1, null, me, 10, [
+      threadComment(2, 1, other, 9, [threadComment(3, 2, me, 2, [threadComment(4, 3, me, 1)])]),
+      threadComment(5, 1, me, 8),
+    ]),
+  ]
+
+  const result = removeFromThreads(threads, 1, me.id)
+
+  assert.deepEqual(result.map((c) => c.id), [3, 6, 5])
+  assert.deepEqual(result[0].replies.map((c) => c.id), [4])
+  assert.equal(result[0].parent_id, 2)
+})
+
+test('removeFromThreads no converteix en fil una resposta pròpia esborrada, però sí les seves respostes pròpies', () => {
+  const deletedReply = { ...threadComment(2, 1, me, 5, [threadComment(3, 2, me, 4)]), body: null, author: null, deleted: true }
+
+  const result = removeFromThreads([threadComment(1, null, me, 10, [deletedReply])], 1, me.id)
+
+  assert.deepEqual(result.map((c) => c.id), [3])
 })
 
 test('removeFromThreads esborra una resposta dins del fil i manté el fil', () => {
-  const threads = [comment(1, null, [comment(2, 1, [comment(3, 2)]), comment(4, 1)])]
+  const threads = [threadComment(1, null, me, 10, [threadComment(2, 1, me, 5, [threadComment(3, 2, other, 4)]), threadComment(4, 1, me, 3)])]
 
-  const [thread] = removeFromThreads(threads, 2)
+  const [thread] = removeFromThreads(threads, 2, me.id)
 
   assert.equal(thread.id, 1)
   assert.equal(thread.replies[0].deleted, true)
   assert.deepEqual(thread.replies[0].replies.map((c) => c.id), [3])
-  assert.deepEqual(removeFromThreads(threads, 4)[0].replies.map((c) => c.id), [2])
+  assert.deepEqual(removeFromThreads(threads, 4, me.id)[0].replies.map((c) => c.id), [2])
 })
