@@ -11,6 +11,7 @@ import './CommentForm.css'
  *     <CommentForm comment={c} autoFocus onUpdated={(comment) => ...} onCancel={...} />
  * Crear fa POST /api/submissions/{id}/comments i editar PUT /api/comments/{id}. onCreated i
  * onUpdated reben el comentari que retorna l'API (esquema CommentTree) perquè el pare actualitzi l'arbre.
+ * onPendingChange (opcional) rep true quan comença la petició i false quan acaba.
  * Un text buit o només amb espais no s'envia.
  */
 export default function CommentForm({
@@ -21,6 +22,7 @@ export default function CommentForm({
   onCreated,
   onUpdated,
   onCancel,
+  onPendingChange,
 }) {
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -44,6 +46,7 @@ export default function CommentForm({
 
     setError('')
     setIsSubmitting(true)
+    onPendingChange?.(true)
 
     try {
       if (isEdit) {
@@ -57,6 +60,7 @@ export default function CommentForm({
       setError(commentErrorMessage(requestError, { resource: isEdit || isReply ? 'comment' : 'submission' }))
     } finally {
       setIsSubmitting(false)
+      onPendingChange?.(false)
     }
   }
 

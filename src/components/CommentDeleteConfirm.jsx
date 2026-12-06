@@ -6,10 +6,11 @@ import './CommentForm.css'
 /*
  * Confirmació per esborrar un comentari propi (DELETE /api/comments/{id}).
  * Ús: <CommentDeleteConfirm commentId={5} onDeleted={(id) => ...} onCancel={...} />
+ * onPendingChange (opcional) rep true quan comença la petició i false quan acaba.
  * El focus va a "Cancel" perquè prémer Enter per error no esborri el comentari.
  * Si l'API falla, mostra el missatge i deixa tornar-ho a provar.
  */
-export default function CommentDeleteConfirm({ commentId, onDeleted, onCancel }) {
+export default function CommentDeleteConfirm({ commentId, onDeleted, onCancel, onPendingChange }) {
   const [error, setError] = useState('')
   const [isDeleting, setIsDeleting] = useState(false)
   const questionId = useId()
@@ -19,6 +20,7 @@ export default function CommentDeleteConfirm({ commentId, onDeleted, onCancel })
 
     setError('')
     setIsDeleting(true)
+    onPendingChange?.(true)
 
     try {
       await deleteComment(commentId)
@@ -26,6 +28,8 @@ export default function CommentDeleteConfirm({ commentId, onDeleted, onCancel })
     } catch (requestError) {
       setError(commentErrorMessage(requestError, { resource: 'comment' }))
       setIsDeleting(false)
+    } finally {
+      onPendingChange?.(false)
     }
   }
 

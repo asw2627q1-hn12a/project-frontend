@@ -72,8 +72,14 @@
   cursor: pointer;
 }
 
-.comment-action:hover {
+.comment-action:hover:not(:disabled) {
   color: var(--color-primary-dark);
+}
+
+/* Mentre una petició del fil espera la resposta, no es pot obrir cap altra acció. */
+.comment-action:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 
 /* Confirmació per esborrar un comentari. */
