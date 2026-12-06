@@ -2,12 +2,14 @@ import { Outlet, Route, Routes, Link } from 'react-router'
 import AppLayout from './components/AppLayout.jsx'
 import { UserSelector } from './components/UserSelector.jsx'
 import { useCurrentUser } from './hooks/useCurrentUser.js'
+import CommentPage from './pages/CommentPage.jsx'
 import NewPostPage from './pages/NewPostPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import PendingPage from './pages/PendingPage.jsx'
 import './styles.css'
 import SubmissionListPage from './pages/SubmissionListPage.jsx'
 import SearchPage from './pages/SearchPage.jsx'
+import SubmissionPage from './pages/SubmissionPage.jsx'
 
 function RootLayout() {
   const { currentUser } = useCurrentUser()
@@ -35,9 +37,9 @@ function App() {
         <Route path="search" element={<SearchPage />} />
         <Route path="ask" element={<SubmissionListPage title="Ask" path="/api/ask" />} />
         <Route path="submit" element={<NewPostPage />} />
-        <Route path="submissions/:id" element={<PendingPage title="Submission" />} />
+        <Route path="submissions/:id" element={<SubmissionPage />} />
         <Route path="comments" element={<PendingPage title="Comments" />} />
-        <Route path="comments/:id" element={<PendingPage title="Comment" />} />
+        <Route path="comments/:id" element={<CommentPage />} />
         <Route path="threads" element={<PendingPage title="Threads" />} />
         <Route path="users/:id" element={<PendingPage title="Profile" />} />
         <Route path="*" element={<NotFoundPage />} />

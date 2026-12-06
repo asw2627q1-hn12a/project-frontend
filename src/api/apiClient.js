@@ -27,6 +27,11 @@ export class ApiError extends Error {
   }
 }
 
+// Cert si l'error és un 404 de l'API (p. ex. una submission o un comentari que no existeix).
+export function isNotFound(error) {
+  return error instanceof ApiError && error.status === 404
+}
+
 export function setApiKey(key) {
   apiKey = key || null
 }
