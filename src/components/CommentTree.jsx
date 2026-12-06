@@ -10,8 +10,10 @@ import './CommentTree.css'
  * espais favorite i actions de CommentItem (#111, #112, #130...).
  * renderAfter també és opcional: el que retorna es mostra sota el comentari i abans de les seves
  * respostes (p. ex. el formulari de resposta de la #111).
+ * renderContent també és opcional: si retorna alguna cosa, es mostra en lloc del text del comentari
+ * (p. ex. el formulari d'edició de la #112).
  */
-export default function CommentTree({ comments, renderFavorite, renderActions, renderAfter }) {
+export default function CommentTree({ comments, renderFavorite, renderActions, renderAfter, renderContent }) {
   return (
     <ul className="comment-tree">
       {comments.map((comment) => (
@@ -20,6 +22,7 @@ export default function CommentTree({ comments, renderFavorite, renderActions, r
             comment={comment}
             favorite={renderFavorite?.(comment)}
             actions={renderActions?.(comment)}
+            content={renderContent?.(comment)}
           />
           {renderAfter?.(comment)}
           {comment.replies?.length > 0 && (
@@ -28,6 +31,7 @@ export default function CommentTree({ comments, renderFavorite, renderActions, r
               renderFavorite={renderFavorite}
               renderActions={renderActions}
               renderAfter={renderAfter}
+              renderContent={renderContent}
             />
           )}
         </li>

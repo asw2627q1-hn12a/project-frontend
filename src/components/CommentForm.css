@@ -72,17 +72,51 @@
   cursor: pointer;
 }
 
-.comment-action:hover {
+.comment-action:hover:not(:disabled) {
   color: var(--color-primary-dark);
 }
 
-/* El formulari de resposta queda alineat amb el text del comentari (columna de vot de 20px + 6px). */
-.comment-reply-form {
+/* Mentre una petició del fil espera la resposta, no es pot obrir cap altra acció. */
+.comment-action:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Confirmació per esborrar un comentari. */
+.comment-confirm {
+  max-width: 72ch;
+  margin: 4px 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  background: var(--color-input);
+}
+
+.comment-confirm-question {
+  margin: 0 0 8px;
+}
+
+.comment-confirm-delete {
+  padding: 6px 14px;
+  border: 1px solid #9c2c2c;
+  background: #9c2c2c;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.comment-confirm-delete:disabled,
+.comment-form-cancel:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+/* El formulari de resposta i la confirmació queden alineats amb el text del comentari (columna de vot de 20px + 6px). */
+.comment-after {
   padding-left: 26px;
 }
 
 @media (max-width: 700px) {
-  .comment-reply-form {
+  .comment-after {
     padding-left: 24px;
   }
 }

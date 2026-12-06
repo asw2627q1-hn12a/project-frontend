@@ -5,7 +5,7 @@ import CommentThread from '../components/CommentThread.jsx'
 import PageLayout from '../components/PageLayout.jsx'
 import RequestState from '../components/RequestState.jsx'
 import { useApiData } from '../hooks/useApiData.js'
-import { addComment } from '../utils/commentTree.js'
+import { addComment, removeComment, replaceComment } from '../utils/commentTree.js'
 import { parseId } from '../utils/routeParams.js'
 import NotFoundPage from './NotFoundPage.jsx'
 import './CommentPage.css'
@@ -13,7 +13,8 @@ import './CommentPage.css'
 /*
  * Detall d'un comentari: /comments/:id → GET /api/comments/{id}.
  * Mostra el comentari i el seu subarbre de respostes (esquema CommentTree), amb enllaços a la
- * submission i, si és una resposta, al comentari pare, i "reply" a cada comentari.
+ * submission i, si és una resposta, al comentari pare, "reply" a cada comentari i "edit" i
+ * "delete" als propis.
  * Mostra "Loading…" mentre carrega i el 404 si l'id no és vàlid o el comentari no existeix.
  * Un comentari eliminat no és un 404: l'API el retorna amb deleted true i sense body ni author,
  * i CommentTree el mostra com a "[deleted]" amb les seves respostes.
@@ -35,8 +36,10 @@ export default function CommentPage() {
 }
 
 /*
- * Comentari ja carregat. Guarda el subarbre per afegir-hi les respostes noves sense tornar a
- * carregar la pàgina. Es desmunta mentre useApiData carrega (canvi de ruta o d'usuari).
+ * Comentari ja carregat. Guarda el subarbre per actualitzar-lo (respostes noves, edicions i
+ * esborrats) sense tornar a carregar la pàgina. Es desmunta mentre useApiData carrega (canvi de
+ * ruta o d'usuari). Si s'esborra el comentari de la pàgina, es manté com a "[deleted]" (keepRoots),
+ * igual que el retorna GET /api/comments/{id}.
  */
 function CommentDetail({ comment }) {
   const [comments, setComments] = useState([comment])
@@ -57,6 +60,8 @@ function CommentDetail({ comment }) {
         submissionId={comment.submission_id}
         comments={comments}
         onCommentCreated={(reply) => setComments((current) => addComment(current, reply))}
+        onCommentUpdated={(updated) => setComments((current) => replaceComment(current, updated))}
+        onCommentDeleted={(id) => setComments((current) => removeComment(current, id, { keepRoots: true }))}
       />
     </>
   )
