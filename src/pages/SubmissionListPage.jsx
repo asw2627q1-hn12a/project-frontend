@@ -1,17 +1,21 @@
 import PageLayout from '../components/PageLayout.jsx'
+import RequestState from '../components/RequestState.jsx'
 import SubmissionList from '../components/SubmissionList.jsx'
 import { useApiData } from '../hooks/useApiData.js'
 
 /*
  * Pàgina de llistat de submissions a partir d'un endpoint de l'API.
- * Ús: <SubmissionListPage title="New" path="/api/newest" />
+ * Ús: <SubmissionListPage title="New" path="/api/newest" emptyMessage="..." />
  */
-export default function SubmissionListPage({ title, description, path }) {
-  const { data: submissions } = useApiData(path)
+export default function SubmissionListPage({ title, description, path, emptyMessage = 'There are no posts yet.' }) {
+  const { data: submissions, loading, error, reload } = useApiData(path)
 
   return (
     <PageLayout title={title} description={description}>
-      {submissions && <SubmissionList submissions={submissions} />}
+      <RequestState loading={loading} error={error} onRetry={reload} />
+      {submissions && (submissions.length > 0
+        ? <SubmissionList submissions={submissions} />
+        : <p className="empty-state">{emptyMessage}</p>)}
     </PageLayout>
   )
 }

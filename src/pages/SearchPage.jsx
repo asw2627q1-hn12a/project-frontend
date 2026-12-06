@@ -12,5 +12,12 @@ export default function SearchPage() {
     ? `Results for “${query}”`
     : 'Write something in the search bar to find posts by title.'
 
-  return <SubmissionListPage title="Search" description={description} path={path} />
+  return (
+    <SubmissionListPage
+      title="Search"
+      description={description}
+      path={path}
+      emptyMessage={`No posts match “${query}”.`}
+    />
+  )
 }
