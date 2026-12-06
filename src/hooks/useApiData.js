@@ -7,12 +7,12 @@ import { useCurrentUser } from './useCurrentUser.js'
  * (l'API filtra per usuari: amagades, vots, favorits...).
  * Retorna { data, error, loading, reload }. reload() torna a fer la petició (botó "Try again").
  * Les respostes antigues s'ignoren.
-  * Amb path null no es fa cap petició (p. ex. una cerca buida).
+ * Amb path null no es fa cap petició (p. ex. una cerca buida).
  */
 export function useApiData(path) {
   const { currentUser } = useCurrentUser()
-    const [attempt, setAttempt] = useState(0) //Afegir numero de retries
-    const requestKey = `${currentUser.id} ${path} ${attempt}`
+  const [attempt, setAttempt] = useState(0)
+  const requestKey = `${currentUser.id} ${path} ${attempt}`
   const [result, setResult] = useState({ key: null, data: undefined, error: null })
 
   useEffect(() => {
