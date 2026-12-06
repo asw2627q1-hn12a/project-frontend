@@ -98,3 +98,15 @@ test('les funcions render reben cada comentari i omplen els espais, també a les
     assert.ok(html.includes(`|</span><button type="button">reply ${id}</button>`))
   }
 })
+
+test('renderAfter mostra el contingut sota el comentari i abans de les respostes', () => {
+  const html = render(
+    <CommentTree
+      comments={[comment(1, [comment(2)])]}
+      renderAfter={(c) => c.id === 1 && <form>reply to {c.id}</form>}
+    />,
+  )
+
+  assert.match(html, /Comentari 1<\/p><\/div><\/article><form>reply to 1<\/form><ul class="comment-tree">.*Comentari 2/)
+  assert.equal(html.match(/<form>/g).length, 1)
+})
