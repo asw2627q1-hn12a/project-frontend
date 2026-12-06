@@ -1,4 +1,4 @@
-import { Outlet, Route, Routes, Link } from 'react-router'
+import { Navigate, Outlet, Route, Routes, Link } from 'react-router'
 import AppLayout from './components/AppLayout.jsx'
 import { UserSelector } from './components/UserSelector.jsx'
 import { useCurrentUser } from './hooks/useCurrentUser.js'
@@ -6,6 +6,7 @@ import CommentPage from './pages/CommentPage.jsx'
 import NewPostPage from './pages/NewPostPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import PendingPage from './pages/PendingPage.jsx'
+import RecentCommentsPage from './pages/RecentCommentsPage.jsx'
 import './styles.css'
 import SubmissionListPage from './pages/SubmissionListPage.jsx'
 import SearchPage from './pages/SearchPage.jsx'
@@ -39,7 +40,9 @@ function App() {
         <Route path="ask" element={<SubmissionListPage title="Ask" path="/api/ask" />} />
         <Route path="submit" element={<NewPostPage />} />
         <Route path="submissions/:id" element={<SubmissionPage />} />
-        <Route path="comments" element={<PendingPage title="Comments" />} />
+        <Route path="newcomments" element={<RecentCommentsPage />} />
+        {/* La llista de comentaris recents és a /newcomments, com a Hacker News. */}
+        <Route path="comments" element={<Navigate to="/newcomments" replace />} />
         <Route path="comments/:id" element={<CommentPage />} />
         <Route path="threads" element={<ThreadsPage />} />
         <Route path="users/:id" element={<PendingPage title="Profile" />} />

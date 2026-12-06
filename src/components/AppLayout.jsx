@@ -4,7 +4,7 @@ import SearchBar from './SearchBar.jsx'
 const navigationItems = [
   { to: '/newest', label: 'New' },
   { to: '/threads', label: 'Threads' },
-  { to: '/comments', label: 'Comments' },
+  { to: '/newcomments', label: 'Comments' },
   { to: '/ask', label: 'Ask' },
 ]
 
