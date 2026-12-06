@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { unvoteComment, unvoteSubmission, voteComment, voteSubmission } from '../api/votes.js'
 import { useCurrentUser } from '../hooks/useCurrentUser.js'
+import { interactionErrors } from './interactionErrors.js'
 import './VoteButton.css'
 
 // eslint-disable-next-line react-refresh/only-export-components -- Export necessari per provar el manejador del clic.
@@ -17,8 +18,13 @@ export async function handleVoteClick({ resourceType, resourceId, voted, points,
       const result = await vote(resourceId)
       onVoteStateChange?.({ voted: true, points: result.points })
     }
-  } catch {
-    setError(true)
+  } catch (error) {
+    const result = interactionErrors(error, { action: voted ? 'unvote' : 'vote', resourceType })
+    if (typeof result.voted === 'boolean') {
+      onVoteStateChange?.({ voted: result.voted, points })
+    } else {
+      setError(result.message)
+    }
   } finally {
     setPending(false)
   }
@@ -48,7 +54,7 @@ export default function VoteButton({ resourceType, resourceId, voted, points, au
       >
         ▲
       </button>
-      {error && <span className="vote-error" role="alert">Could not update vote. Please try again.</span>}
+      {error && <span className="vote-error" role="alert">{error}</span>}
     </span>
   )
 }
