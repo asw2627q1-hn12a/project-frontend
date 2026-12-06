@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { afterEach, beforeEach, mock, test } from 'node:test'
-import { ApiError, del, get, patch, post, put, request, setApiKey } from './apiClient.js'
+import { ApiError, del, get, isNotFound, patch, post, put, request, setApiKey } from './apiClient.js'
 import { findUserById, getInitialUser } from '../config/currentUser.js'
 
 let fetchMock
@@ -229,4 +229,13 @@ test('els errors de xarxa i cancel·lació conserven l’excepció original', as
     fetchMock.mock.mockImplementation(async () => { throw error })
     await assert.rejects(get('/api/submissions'), (received) => received === error)
   }
+})
+
+test('isNotFound només és cert per a un ApiError 404', () => {
+  assert.equal(isNotFound(new ApiError(404, 'Submission not found')), true)
+  assert.equal(isNotFound(new ApiError(400, 'Bad request')), false)
+  assert.equal(isNotFound(new ApiError(500, 'Internal Server Error')), false)
+  assert.equal(isNotFound(new TypeError('Failed to fetch')), false)
+  assert.equal(isNotFound(Object.assign(new Error('Not found'), { status: 404 })), false)
+  assert.equal(isNotFound(null), false)
 })

@@ -86,3 +86,22 @@ test('una ruta desconeguda mostra la pàgina 404 dins del layout', () => {
   assert.ok(html.includes('Page not found'))
   assert.ok(html.includes('class="sidebar-account"'))
 })
+
+test('les pàgines de detall mostren Loading… mentre carreguen', () => {
+  assert.match(renderAt('/submissions/7'), /<h1 class="page-title">Post<\/h1><\/header><p class="request-state" role="status">Loading…<\/p>/)
+  assert.match(renderAt('/comments/7'), /<h1 class="page-title">Comment<\/h1><\/header><p class="request-state" role="status">Loading…<\/p>/)
+})
+
+test('un id invàlid mostra el 404 del recurs sense carregar res', () => {
+  for (const id of ['abc', '0', '-3', '7a']) {
+    const submission = renderAt(`/submissions/${id}`)
+    const comment = renderAt(`/comments/${id}`)
+
+    assert.match(submission, /<h1 class="page-title">Post not found<\/h1><p class="page-description">This post does not exist or has been deleted.<\/p>/)
+    assert.match(comment, /<h1 class="page-title">Comment not found<\/h1><p class="page-description">This comment does not exist.<\/p>/)
+    for (const html of [submission, comment]) {
+      assert.match(html, /href="\/"[^>]*>Back to Home<\/a>/)
+      assert.ok(!html.includes('Loading…'))
+    }
+  }
+})
