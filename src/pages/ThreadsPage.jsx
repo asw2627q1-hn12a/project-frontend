@@ -28,10 +28,11 @@ export default function ThreadsPage() {
 
 /*
  * Fils ja carregats. Els guarda per actualitzar-los (respostes noves, edicions i esborrats) sense
- * tornar a carregar la pàgina. Cada fil és d'una submission diferent, així que té el seu
+ * tornar a carregar la pàgina, de manera que es vegin igual que després de recarregar-la. Cada fil és d'una submission diferent, així que té el seu
  * CommentThread amb el submission_id del comentari que l'encapçala.
  */
 function ThreadList({ threads: initialThreads }) {
+  const { currentUser } = useCurrentUser()
   const [threads, setThreads] = useState(initialThreads)
 
   if (threads.length === 0) return <p className="empty-state">There are no comments yet.</p>
@@ -46,7 +47,7 @@ function ThreadList({ threads: initialThreads }) {
             comments={[thread]}
             onCommentCreated={(comment) => setThreads((current) => addComment(current, comment))}
             onCommentUpdated={(comment) => setThreads((current) => replaceComment(current, comment))}
-            onCommentDeleted={(id) => setThreads((current) => removeFromThreads(current, id))}
+            onCommentDeleted={(id) => setThreads((current) => removeFromThreads(current, id, currentUser.id))}
           />
         </li>
       ))}
