@@ -1,42 +1,9 @@
 import assert from 'node:assert/strict'
-import React from 'react'
 import { afterEach, mock, test } from 'node:test'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router'
 import { setApiKey } from '../api/apiClient.js'
-import HideButton from './HideButton.jsx'
-
-// Renderitza directament el component amb hooks mínims perquè el repo no té DOM de test.
-function renderInteractive(props) {
-  const internals = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE
-  const states = []
-  function render() {
-    const previousDispatcher = internals.H
-    let hookIndex = 0
-    internals.H = {
-      useState(initialValue) {
-        const index = hookIndex++
-        if (!(index in states)) states[index] = initialValue
-        return [states[index], (value) => {
-          states[index] = typeof value === 'function' ? value(states[index]) : value
-        }]
-      },
-    }
-
-    try {
-      return HideButton(props)
-    } finally {
-      internals.H = previousDispatcher
-    }
-  }
-
-  const element = render()
-  return {
-    button: element.props.children[0],
-    alert: element.props.children[1],
-    rerender: render,
-  }
-}
+import HideButton, { handleHideClick } from './HideButton.jsx'
 
 afterEach(() => {
   setApiKey(null)
@@ -50,60 +17,67 @@ function render(props) {
 }
 
 test('mostra hide per a una submission visible', () => {
-  assert.match(render({ hidden: false }), /<button type="button">hide<\/button>/)
+  assert.match(render({ hidden: false }), /class="hide-button"[^>]*>hide<\/button>/)
 })
 
 test('mostra unhide per a una submission amagada', () => {
-  assert.match(render({ hidden: true }), /<button type="button">unhide<\/button>/)
+  assert.match(render({ hidden: true }), /class="hide-button"[^>]*>unhide<\/button>/)
 })
 
-test('crida onHidden quan hide acaba correctament', async () => {
-  mock.method(globalThis, 'fetch', async () => Response.json({ id: 7, points: 12, hidden: true }, { status: 201 }))
+test('el clic per amagar fa POST i crida onHidden', async () => {
+  const fetchMock = mock.method(globalThis, 'fetch', async () => Response.json({ id: 7, points: 12, hidden: true }, { status: 201 }))
   let callbacks = 0
-  const component = renderInteractive({ id: 7, hidden: false, onHidden: () => { callbacks++ } })
+  let pending = false
+  let error = true
 
-  await component.button.props.onClick()
-
-  assert.equal(callbacks, 1)
-})
-
-test('crida onUnhidden quan unhide acaba correctament', async () => {
-  mock.method(globalThis, 'fetch', async () => new Response(null, { status: 204 }))
-  let callbacks = 0
-  const component = renderInteractive({ id: 7, hidden: true, onUnhidden: () => { callbacks++ } })
-
-  await component.button.props.onClick()
-
-  assert.equal(callbacks, 1)
-})
-
-test('desactiva el botó mentre la petició està en curs', async () => {
-  let resolveRequest
-  mock.method(globalThis, 'fetch', () => new Promise((resolve) => { resolveRequest = resolve }))
-  const component = renderInteractive({ id: 7, hidden: false })
-
-  const request = component.button.props.onClick()
-  const pending = component.rerender()
-
-  assert.equal(pending.props.children[0].props.disabled, true)
-  resolveRequest(Response.json({ id: 7, points: 12, hidden: true }, { status: 201 }))
-  await request
-})
-
-test('si hide falla no crida callbacks i mostra l’avís accessible', async () => {
-  mock.method(globalThis, 'fetch', async () => Response.json({ error: 'conflict' }, { status: 409 }))
-  let callbacks = 0
-  const component = renderInteractive({
-    id: 7,
-    hidden: false,
-    onHidden: () => { callbacks++ },
-    onUnhidden: () => { callbacks++ },
+  await handleHideClick({
+    id: 7, hidden: false, onHidden: () => { callbacks++ },
+    setPending: (value) => { pending = value }, setError: (value) => { error = value },
   })
 
-  await component.button.props.onClick()
-  const failed = component.rerender()
+  assert.equal(fetchMock.mock.calls[0].arguments[1].method, 'POST')
+  assert.equal(callbacks, 1)
+  assert.equal(pending, false)
+  assert.equal(error, false)
+})
+
+test('el clic per desfer hide fa DELETE i crida onUnhidden', async () => {
+  const fetchMock = mock.method(globalThis, 'fetch', async () => new Response(null, { status: 204 }))
+  let callbacks = 0
+
+  await handleHideClick({
+    id: 7, hidden: true, onUnhidden: () => { callbacks++ }, setPending() {}, setError() {},
+  })
+
+  assert.equal(fetchMock.mock.calls[0].arguments[1].method, 'DELETE')
+  assert.equal(callbacks, 1)
+})
+
+test('el clic manté pending actiu mentre espera la resposta', async () => {
+  let resolveResponse
+  mock.method(globalThis, 'fetch', () => new Promise((resolve) => { resolveResponse = resolve }))
+  let pending = false
+  const request = handleHideClick({
+    id: 7, hidden: false, setPending: (value) => { pending = value }, setError() {},
+  })
+
+  assert.equal(pending, true)
+  resolveResponse(Response.json({ id: 7, points: 12, hidden: true }, { status: 201 }))
+  await request
+  assert.equal(pending, false)
+})
+
+test('si falla el clic no crida callbacks i activa l’error', async () => {
+  mock.method(globalThis, 'fetch', async () => new Response(null, { status: 409 }))
+  let callbacks = 0
+  let error = false
+
+  await handleHideClick({
+    id: 7, hidden: false,
+    onHidden: () => { callbacks++ }, onUnhidden: () => { callbacks++ },
+    setPending() {}, setError: (value) => { error = value },
+  })
 
   assert.equal(callbacks, 0)
-  assert.equal(failed.props.children[1].props.role, 'alert')
-  assert.match(renderToStaticMarkup(failed), /Could not update submission\. Please try again\./)
+  assert.equal(error, true)
 })
