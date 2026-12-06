@@ -26,7 +26,7 @@ export default function CommentDeleteConfirm({ commentId, onDeleted, onCancel, o
       await deleteComment(commentId)
       onDeleted?.(commentId)
     } catch (requestError) {
-      setError(commentErrorMessage(requestError, { resource: 'comment' }))
+      setError(commentErrorMessage(requestError, { action: 'delete' }))
       setIsDeleting(false)
     } finally {
       onPendingChange?.(false)

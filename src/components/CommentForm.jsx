@@ -57,7 +57,7 @@ export default function CommentForm({
         onCreated?.(created)
       }
     } catch (requestError) {
-      setError(commentErrorMessage(requestError, { resource: isEdit || isReply ? 'comment' : 'submission' }))
+      setError(commentErrorMessage(requestError, { action: isEdit ? 'edit' : isReply ? 'reply' : 'comment' }))
     } finally {
       setIsSubmitting(false)
       onPendingChange?.(false)
