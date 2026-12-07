@@ -54,3 +54,27 @@ test('el perfil no mostra l’avatar ni el banner (són de US121)', () => {
   assert.ok(!html.includes('avatar.png'))
   assert.ok(!html.includes('banner.svg'))
 })
+
+test('el propietari veu el formulari amb l’about i l’email actuals', () => {
+  const html = render(profile, pg)
+
+  assert.match(html, /<form class="profile-form" noValidate="" aria-busy="false">/)
+  assert.match(html, /<textarea id="[^"]+" name="about" rows="5" aria-invalid="false">Student at FIB.\nI like Ruby.<\/textarea>/)
+  assert.match(html, /<input id="[^"]+" type="email" aria-invalid="false" name="email" value="pg@example.com"\/>/)
+  assert.ok(html.includes('<button type="submit" class="profile-form-submit">Save</button>'))
+  assert.ok(!html.includes('role="alert"'))
+})
+
+test('el formulari associa cada label al seu camp', () => {
+  const html = render(profile, pg)
+
+  for (const name of ['about', 'email']) {
+    const id = html.match(new RegExp(`<(?:textarea|input) id="([^"]+)"[^>]* name="${name}"`))[1]
+    assert.ok(html.includes(`<label for="${id}">`), name)
+  }
+})
+
+test('un about null deixa el camp buit i un altre usuari no veu el formulari', () => {
+  assert.match(render({ ...profile, about: null }, pg), /name="about" rows="5" aria-invalid="false"><\/textarea>/)
+  assert.ok(!render(profile, dhh).includes('<form'))
+})

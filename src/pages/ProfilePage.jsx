@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useParams } from 'react-router'
 import { isNotFound } from '../api/apiClient.js'
-import { userPath } from '../api/users.js'
+import { updateUser, userPath } from '../api/users.js'
 import PageLayout from '../components/PageLayout.jsx'
 import RequestState from '../components/RequestState.jsx'
 import { useApiData } from '../hooks/useApiData.js'
@@ -9,11 +9,13 @@ import { useCurrentUser } from '../hooks/useCurrentUser.js'
 import { timeAgo } from '../utils/format.js'
 import { parseId } from '../utils/routeParams.js'
 import NotFoundPage from './NotFoundPage.jsx'
+import { profileErrors } from './profileErrors.js'
 import './ProfilePage.css'
 
 /*
  * Perfil d'un usuari: /users/:id → GET /api/users/{id} (esquema User).
- * Mostra username, created, karma i about; l'email només si l'usuari del selector és el del perfil.
+ * Mostra username, created, karma i about; l'email només si l'usuari del selector és el del perfil,
+ * que també veu el formulari per editar l'about i l'email.
  * Mostra "Loading…" mentre carrega i el 404 si l'id no és vàlid o l'usuari no existeix.
  * useApiData torna a carregar el perfil quan es canvia d'usuari al selector.
  */
@@ -42,7 +44,6 @@ export default function ProfilePage() {
  */
 export function ProfileDetail({ user: initialUser }) {
   const { currentUser } = useCurrentUser()
-  // eslint-disable-next-line no-unused-vars -- el faran servir el formulari d'edició (TG-136) i US121
   const [user, setUser] = useState(initialUser)
   const isOwner = currentUser.id === user.id
 
@@ -71,7 +72,78 @@ export function ProfileDetail({ user: initialUser }) {
         )}
       </dl>
 
+      {isOwner && <ProfileForm user={user} onUpdated={setUser} />}
+
       {/* US120: aquí, sota les dades del perfil, <ProfileNav userId={user.id} isOwner={isOwner} /> (llistes). */}
     </>
+  )
+}
+
+/*
+ * Formulari per editar l'about i l'email del perfil propi: PATCH /api/users/{id} amb { about, email }.
+ * onUpdated rep el perfil que retorna l'API perquè ProfileDetail mostri les dades noves.
+ * Els errors de l'API (p. ex. el 422 d'un email sense format correcte) es mostren al costat del
+ * camp. L'email no es pot deixar buit: l'API l'accepta, però el perfil es quedaria sense email.
+ */
+function ProfileForm({ user, onUpdated }) {
+  const [errors, setErrors] = useState({})
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [message, setMessage] = useState('')
+  const aboutId = useId()
+  const emailId = useId()
+
+  async function handleSubmit(event) {
+    event.preventDefault()
+    if (isSubmitting) return
+
+    const form = event.currentTarget
+    const fields = new FormData(form)
+    const about = fields.get('about').trim()
+    const email = fields.get('email').trim()
+
+    setMessage('')
+    if (!email) {
+      setErrors({ email: 'Enter an email.' })
+      form.elements.namedItem('email').focus()
+      return
+    }
+
+    setErrors({})
+    setIsSubmitting(true)
+    try {
+      onUpdated(await updateUser(user.id, { about, email }))
+      setMessage('Profile updated.')
+    } catch (error) {
+      setErrors(profileErrors(error))
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  return (
+    <form className="profile-form" onSubmit={handleSubmit} noValidate aria-busy={isSubmitting}>
+      <fieldset className="profile-form-fields" disabled={isSubmitting}>
+        <legend>Edit profile</legend>
+
+        <div className="profile-form-field">
+          <label htmlFor={aboutId}>About</label>
+          <textarea id={aboutId} name="about" rows={5} defaultValue={user.about ?? ''}
+            aria-invalid={Boolean(errors.about)} aria-describedby={errors.about ? `${aboutId}-error` : undefined} />
+          {errors.about && <p className="profile-form-error" id={`${aboutId}-error`}>{errors.about}</p>}
+        </div>
+
+        <div className="profile-form-field">
+          <label htmlFor={emailId}>Email</label>
+          <input id={emailId} name="email" type="email" defaultValue={user.email ?? ''}
+            aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? `${emailId}-error` : undefined} />
+          {errors.email && <p className="profile-form-error" id={`${emailId}-error`}>{errors.email}</p>}
+        </div>
+
+        <button type="submit" className="profile-form-submit">{isSubmitting ? 'Saving…' : 'Save'}</button>
+      </fieldset>
+
+      {errors.form && <p className="profile-form-error" role="alert">{errors.form}</p>}
+      <p className="profile-form-status" role="status">{message}</p>
+    </form>
   )
 }
