@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { afterEach, mock, test } from 'node:test'
 import { setApiKey } from './apiClient.js'
-import { uploadUserImage } from './userImages.js'
+import { deleteUserImage, uploadUserImage } from './userImages.js'
 
 const user = { id: 3, username: 'pg', avatar_url: 'http://x/a.png', banner_url: 'http://x/b.png' }
 
@@ -24,4 +24,13 @@ test('uploadUserImage fa PUT multipart amb el camp image i retorna el perfil', a
   // El navegador posa el Content-Type multipart amb el boundary; no s'ha de forçar.
   assert.equal(options.headers.get('Content-Type'), null)
   assert.equal(options.headers.get('X-API-Key'), 'test-api-key')
+})
+
+test('deleteUserImage fa DELETE a la ruta del banner', async () => {
+  const fetchMock = mock.method(globalThis, 'fetch', async () => Response.json(user))
+
+  assert.deepEqual(await deleteUserImage(3, 'banner'), user)
+  const [url, options] = fetchMock.mock.calls[0].arguments
+  assert.equal(url, '/api/users/3/banner')
+  assert.equal(options.method, 'DELETE')
 })

@@ -32,6 +32,8 @@ test('el propietari veu el banner, l’avatar i els controls per canviar-los', (
   assert.match(html, /src="http:\/\/api.test\/avatar.png"/)
   assert.match(html, /Change banner/)
   assert.match(html, /Change avatar/)
+  assert.match(html, /Remove banner/)
+  assert.match(html, /Remove avatar/)
   assert.equal(html.match(/<input type="file"/g).length, 2)
 })
 
@@ -62,4 +64,19 @@ test('changeImage puja la imatge i passa el perfil actualitzat a onUserChange', 
   assert.equal(options.body.get('image').name, 'new.png')
   assert.deepEqual(changedUser, updated)
   assert.equal(pending, false)
+})
+
+test('changeImage sense fitxer elimina la imatge amb DELETE', async () => {
+  const fetchMock = mock.method(globalThis, 'fetch', async () => Response.json(profile))
+  let changedUser
+
+  await changeImage({
+    userId: 11, kind: 'banner', file: null,
+    onUserChange: (user) => { changedUser = user }, setPending() {}, setError() {},
+  })
+
+  const [url, options] = fetchMock.mock.calls[0].arguments
+  assert.equal(url, '/api/users/11/banner')
+  assert.equal(options.method, 'DELETE')
+  assert.deepEqual(changedUser, profile)
 })

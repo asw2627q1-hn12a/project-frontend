@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react'
-import { uploadUserImage } from '../api/userImages.js'
+import { deleteUserImage, uploadUserImage } from '../api/userImages.js'
 import { useCurrentUser } from '../hooks/useCurrentUser.js'
 import './ProfileImages.css'
 
@@ -24,12 +24,13 @@ export default function ProfileImages({ user, onUserChange }) {
   )
 }
 
+// Amb file puja la imatge (PUT); sense file l'elimina (DELETE) i torna la imatge per defecte.
 // eslint-disable-next-line react-refresh/only-export-components -- Export necessari per provar la petició.
 export async function changeImage({ userId, kind, file, onUserChange, setPending, setError }) {
   setPending(true)
   setError('')
   try {
-    onUserChange(await uploadUserImage(userId, kind, file))
+    onUserChange(await (file ? uploadUserImage(userId, kind, file) : deleteUserImage(userId, kind)))
   } catch (error) {
     setError(error.message)
   } finally {
@@ -70,6 +71,11 @@ function ImageField({ kind, user, isOwner, onUserChange }) {
     clearPreview(form)
   }
 
+  async function handleRemove() {
+    if (pending) return
+    await changeImage({ userId: user.id, kind, file: null, onUserChange, setPending, setError })
+  }
+
   return (
     <div className={`profile-${kind}`}>
       <img
@@ -91,6 +97,11 @@ function ImageField({ kind, user, isOwner, onUserChange }) {
                 aria-describedby={error ? errorId : undefined}
               />
             </label>
+            {!preview && (
+              <button className="profile-image-link" type="button" onClick={handleRemove}>
+                {`Remove ${kind}`}
+              </button>
+            )}
             {preview && (
               <span className="profile-image-buttons">
                 <button className="profile-image-submit" type="submit">{pending ? 'Uploading…' : 'Upload'}</button>
