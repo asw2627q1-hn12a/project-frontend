@@ -20,6 +20,7 @@ describe("Components JSX", async () => {
   await server.ssrLoadModule("/src/components/SubmissionList.test.jsx");
   await server.ssrLoadModule("/src/components/RequestState.test.jsx");
   await server.ssrLoadModule("/src/components/VoteButton.test.jsx");
+  await server.ssrLoadModule("/src/components/FavoriteButton.test.jsx");
   await server.ssrLoadModule("/src/components/HideButton.test.jsx");
   await server.ssrLoadModule("/src/components/CommentTree.test.jsx");
   await server.ssrLoadModule("/src/components/CommentForm.test.jsx");
