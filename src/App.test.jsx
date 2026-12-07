@@ -144,11 +144,17 @@ test('les llistes del perfil mostren el títol i els enllaços del perfil mentre
   assert.deepEqual(currentLinks(html), [])
 })
 
-test('una llista del perfil que no existeix o amb un id invàlid mostra el 404', () => {
-  for (const path of ['/users/11/foo', '/users/11/constructor', '/users/abc/submissions', '/users/0/comments']) {
+test('una llista del perfil que no existeix o d’un id invàlid mostra el 404', () => {
+  for (const path of ['/users/11/foo', '/users/11/constructor']) {
     const html = renderAt(path)
 
     assert.ok(html.includes('Page not found'), path)
+    assert.ok(!html.includes('Loading…'), path)
+  }
+  for (const path of ['/users/abc/submissions', '/users/0/comments']) {
+    const html = renderAt(path)
+
+    assert.ok(html.includes('User not found'), path)
     assert.ok(!html.includes('Loading…'), path)
   }
 })
@@ -160,4 +166,14 @@ test('una llista privada es demana a l’API també des de l’URL d’un altre 
   assert.match(html, /<h1 class="page-title">Hidden submissions<\/h1>/)
   assert.ok(!html.includes('href="/users/22/hidden"'))
   assert.ok(html.includes('Loading…'))
+})
+
+test('/users/:id mostra el perfil mentre carrega i un id invàlid mostra el 404 sense carregar res', () => {
+  assert.match(renderAt('/users/11'), /<h1 class="page-title">Profile<\/h1><\/header><p class="request-state" role="status">Loading…<\/p>/)
+  for (const id of ['abc', '0', '-3', '7a']) {
+    const html = renderAt(`/users/${id}`)
+
+    assert.match(html, /<h1 class="page-title">User not found<\/h1><p class="page-description">This user does not exist.<\/p>/)
+    assert.ok(!html.includes('Loading…'))
+  }
 })

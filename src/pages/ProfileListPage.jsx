@@ -32,8 +32,8 @@ export default function ProfileListPage() {
   const { currentUser } = useCurrentUser()
   const { data: items, loading, error, reload } = useApiData(id && list ? `/api/users/${id}/${params.list}` : null)
 
-  if (!id || !list) return <NotFoundPage />
-  if (isNotFound(error)) return <NotFoundPage title="User not found" description="This user does not exist." />
+  if (!list) return <NotFoundPage />
+  if (!id || isNotFound(error)) return <NotFoundPage title="User not found" description="This user does not exist." />
 
   return (
     <PageLayout title={list.title}>
