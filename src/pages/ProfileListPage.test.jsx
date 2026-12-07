@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router'
 import { CurrentUserContext } from '../context/CurrentUserContext.js'
-import { ProfileCommentList, ProfileSubmissionList } from './ProfileListPage.jsx'
+import { PrivateListMessage, ProfileCommentList, ProfileSubmissionList } from './ProfileListPage.jsx'
 
 const currentUser = { id: 11, username: 'pg', apiKey: 'test-pg-key' }
 const author = { id: 22, username: 'dhh' }
@@ -46,4 +46,18 @@ test('els comentaris del perfil mostren el seu context', () => {
 test('les llistes buides ho diuen', () => {
   assert.ok(render(<ProfileSubmissionList submissions={[]} />).includes('There are no posts yet.'))
   assert.ok(render(<ProfileCommentList comments={[]} userId={22} listName="comments" />).includes('There are no comments yet.'))
+})
+
+test('a la llista hidden cada fila té el botó unhide; a les altres no n’hi ha', () => {
+  const hidden = render(<ProfileSubmissionList submissions={[submission(1), submission(2)]} hidden />)
+
+  assert.equal(hidden.match(/class="hide-button"[^>]*>unhide<\/button>/g)?.length, 2)
+  assert.ok(!render(<ProfileSubmissionList submissions={[submission(1)]} />).includes('hide-button'))
+})
+
+test('una llista privada d’un altre usuari mostra un missatge clar sense Try again', () => {
+  const html = render(<PrivateListMessage />)
+
+  assert.match(html, /role="alert"><p>This list is private. Only the owner of this profile can see it.<\/p>/)
+  assert.ok(!html.includes('Try again'))
 })

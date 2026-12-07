@@ -152,3 +152,12 @@ test('una llista del perfil que no existeix o amb un id invàlid mostra el 404',
     assert.ok(!html.includes('Loading…'), path)
   }
 })
+
+test('una llista privada es demana a l’API també des de l’URL d’un altre usuari', () => {
+  // L'API decideix si es pot veure (403 si no és el propietari); la pàgina no es trenca mentre carrega.
+  const html = renderAt('/users/22/hidden', users[0])
+
+  assert.match(html, /<h1 class="page-title">Hidden submissions<\/h1>/)
+  assert.ok(!html.includes('href="/users/22/hidden"'))
+  assert.ok(html.includes('Loading…'))
+})
