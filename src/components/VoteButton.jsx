@@ -1,12 +1,13 @@
 import { useState } from 'react'
-import { unvoteComment, unvoteSubmission, voteComment, voteSubmission } from '../api/votes.js'
+import { getVoteState, unvoteComment, unvoteSubmission, voteComment, voteSubmission } from '../api/votes.js'
 import { useCurrentUser } from '../hooks/useCurrentUser.js'
+import { describeInteractionError } from '../utils/interactionError.js'
 import './VoteButton.css'
 
 // eslint-disable-next-line react-refresh/only-export-components -- Export necessari per provar el manejador del clic.
 export async function handleVoteClick({ resourceType, resourceId, voted, points, onVoteStateChange, setPending, setError }) {
   setPending(true)
-  setError(false)
+  setError('')
   try {
     if (voted) {
       const unvote = resourceType === 'submission' ? unvoteSubmission : unvoteComment
@@ -17,8 +18,17 @@ export async function handleVoteClick({ resourceType, resourceId, voted, points,
       const result = await vote(resourceId)
       onVoteStateChange?.({ voted: true, points: result.points })
     }
-  } catch {
-    setError(true)
+  } catch (error) {
+    const result = describeInteractionError(error, { action: voted ? 'unvote' : 'vote', resourceType })
+    if (typeof result.voted === 'boolean') {
+      try {
+        onVoteStateChange?.(await getVoteState(resourceType, resourceId))
+      } catch {
+        setError('Could not complete the action. Try again.')
+      }
+    } else {
+      setError(result.message)
+    }
   } finally {
     setPending(false)
   }
@@ -27,9 +37,9 @@ export async function handleVoteClick({ resourceType, resourceId, voted, points,
 export default function VoteButton({ resourceType, resourceId, voted, points, author, onVoteStateChange }) {
   const { currentUser } = useCurrentUser()
   const [pending, setPending] = useState(false)
-  const [error, setError] = useState(false)
+  const [error, setError] = useState('')
 
-  if (author.id === currentUser.id) return null
+  if (author?.id === currentUser.id) return null
 
   async function toggleVote() {
     if (pending) return
@@ -48,7 +58,7 @@ export default function VoteButton({ resourceType, resourceId, voted, points, au
       >
         ▲
       </button>
-      {error && <span className="vote-error" role="alert">Could not update vote. Please try again.</span>}
+      {error && <span className="vote-error" role="alert">{error}</span>}
     </span>
   )
 }

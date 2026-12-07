@@ -38,7 +38,7 @@ test('el clic per amagar fa POST i crida onHidden', async () => {
   assert.equal(fetchMock.mock.calls[0].arguments[1].method, 'POST')
   assert.equal(callbacks, 1)
   assert.equal(pending, false)
-  assert.equal(error, false)
+  assert.equal(error, '')
 })
 
 test('el clic per desfer hide fa DELETE i crida onUnhidden', async () => {
@@ -67,17 +67,49 @@ test('el clic manté pending actiu mentre espera la resposta', async () => {
   assert.equal(pending, false)
 })
 
-test('si falla el clic no crida callbacks i activa l’error', async () => {
-  mock.method(globalThis, 'fetch', async () => new Response(null, { status: 409 }))
-  let callbacks = 0
-  let error = false
-
-  await handleHideClick({
-    id: 7, hidden: false,
-    onHidden: () => { callbacks++ }, onUnhidden: () => { callbacks++ },
-    setPending() {}, setError: (value) => { error = value },
+for (const [status, message] of [
+  [401, "The demo user's API key is not valid."],
+  [404, 'This post no longer exists.'],
+]) {
+  test(`hide mostra el missatge adequat per a HTTP ${status}`, async () => {
+    mock.method(globalThis, 'fetch', async () => Response.json({ error: 'test_error' }, { status }))
+    let error = ''
+    await handleHideClick({
+      id: 7, hidden: false, setPending() {}, setError: (value) => { error = value },
+    })
+    assert.equal(error, message)
   })
+}
 
-  assert.equal(callbacks, 0)
-  assert.equal(error, true)
+test('el 409 en amagar crida onHidden sense mostrar cap missatge', async () => {
+  mock.method(globalThis, 'fetch', async () => Response.json({ error: 'conflict' }, { status: 409 }))
+  let hidden = 0
+  let error = ''
+  await handleHideClick({
+    id: 7, hidden: false, onHidden: () => { hidden++ }, setPending() {},
+    setError: (value) => { error = value },
+  })
+  assert.equal(hidden, 1)
+  assert.equal(error, '')
+})
+
+test('el 409 en desfer hide crida onUnhidden sense mostrar cap missatge', async () => {
+  mock.method(globalThis, 'fetch', async () => Response.json({ error: 'conflict' }, { status: 409 }))
+  let unhidden = 0
+  let error = ''
+  await handleHideClick({
+    id: 7, hidden: true, onUnhidden: () => { unhidden++ }, setPending() {},
+    setError: (value) => { error = value },
+  })
+  assert.equal(unhidden, 1)
+  assert.equal(error, '')
+})
+
+test('un error de xarxa mostra el missatge genèric', async () => {
+  mock.method(globalThis, 'fetch', async () => { throw new TypeError('Failed to fetch') })
+  let error = ''
+  await handleHideClick({
+    id: 7, hidden: false, setPending() {}, setError: (value) => { error = value },
+  })
+  assert.equal(error, 'Could not complete the action. Try again.')
 })
