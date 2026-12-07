@@ -24,5 +24,6 @@ describe("Components JSX", async () => {
   await server.ssrLoadModule("/src/components/CommentTree.test.jsx");
   await server.ssrLoadModule("/src/components/CommentForm.test.jsx");
   await server.ssrLoadModule("/src/components/ProfileNav.test.jsx");
+  await server.ssrLoadModule("/src/pages/ProfileListPage.test.jsx");
   await server.ssrLoadModule("/src/App.test.jsx");
 });
