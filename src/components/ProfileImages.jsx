@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'react'
+import { ApiError } from '../api/apiClient.js'
 import { deleteUserImage, uploadUserImage } from '../api/userImages.js'
 import { useCurrentUser } from '../hooks/useCurrentUser.js'
 import './ProfileImages.css'
@@ -32,10 +33,29 @@ export async function changeImage({ userId, kind, file, onUserChange, setPending
   try {
     onUserChange(await (file ? uploadUserImage(userId, kind, file) : deleteUserImage(userId, kind)))
   } catch (error) {
-    setError(error.message)
+    setError(imageErrorMessage(error, kind))
   } finally {
     setPending(false)
   }
+}
+
+/*
+ * Missatge per a un error en canviar una imatge. El 422 (no és PNG, JPEG, GIF o WebP, o passa de
+ * 2 MB) porta el motiu a details.avatar o details.banner, p. ex. ["must be a PNG, JPEG, GIF or WebP image"].
+ */
+// eslint-disable-next-line react-refresh/only-export-components -- Export necessari per provar els missatges.
+export function imageErrorMessage(error, kind) {
+  const label = kind === 'avatar' ? 'Avatar' : 'Banner'
+  // Sense ApiError és un error de xarxa (sense connexió, CORS...).
+  if (!(error instanceof ApiError)) return 'Could not connect to the server. Try again.'
+  if (error.status === 401) return 'Select a demo user before changing images.'
+  if (error.status === 403) return `You can only change your own ${kind}.`
+  if (error.status === 422) {
+    const messages = Array.isArray(error.details?.[kind]) ? error.details[kind].filter(Boolean) : []
+    return messages.length > 0 ? `${label} ${messages.join(', ')}.` : `The ${kind} is not a valid image.`
+  }
+  if (error.status >= 500) return 'The server is not responding. Try again in a moment.'
+  return error.message
 }
 
 // kind és 'avatar' o 'banner'.
@@ -68,6 +88,7 @@ function ImageField({ kind, user, isOwner, onUserChange }) {
     if (pending || !file?.size) return
 
     await changeImage({ userId: user.id, kind, file, onUserChange, setPending, setError })
+    // Tant si s'ha pujat (ja es veu la nova URL) com si l'API l'ha rebutjat (422), treu la previsualització.
     clearPreview(form)
   }
 
@@ -92,6 +113,7 @@ function ImageField({ kind, user, isOwner, onUserChange }) {
               <input
                 type="file"
                 name="image"
+                accept="image/png,image/jpeg,image/gif,image/webp"
                 onChange={handleFileChange}
                 aria-invalid={Boolean(error)}
                 aria-describedby={error ? errorId : undefined}

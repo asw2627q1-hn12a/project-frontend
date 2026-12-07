@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import { afterEach, mock, test } from 'node:test'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { ApiError } from '../api/apiClient.js'
 import { CurrentUserContext } from '../context/CurrentUserContext.js'
-import ProfileImages, { changeImage } from './ProfileImages.jsx'
+import ProfileImages, { changeImage, imageErrorMessage } from './ProfileImages.jsx'
 
 const pg = { id: 11, username: 'pg' }
 const dhh = { id: 22, username: 'dhh' }
@@ -79,4 +80,29 @@ test('changeImage sense fitxer elimina la imatge amb DELETE', async () => {
   assert.equal(url, '/api/users/11/banner')
   assert.equal(options.method, 'DELETE')
   assert.deepEqual(changedUser, profile)
+})
+
+test('un 422 mostra el motiu de details del camp i no crida onUserChange', async () => {
+  mock.method(globalThis, 'fetch', async () => Response.json({
+    error: 'validation_failed',
+    message: 'Validation failed',
+    details: { avatar: ['must be a PNG, JPEG, GIF or WebP image'] },
+  }, { status: 422 }))
+  let changes = 0
+  let error = ''
+
+  await changeImage({
+    userId: 11, kind: 'avatar', file: new File(['text'], 'notes.txt', { type: 'text/plain' }),
+    onUserChange: () => { changes++ }, setPending() {}, setError: (value) => { error = value },
+  })
+
+  assert.equal(changes, 0)
+  assert.equal(error, 'Avatar must be a PNG, JPEG, GIF or WebP image.')
+})
+
+test('imageErrorMessage tradueix la resta d’errors', () => {
+  assert.equal(imageErrorMessage(new TypeError('fetch failed'), 'avatar'), 'Could not connect to the server. Try again.')
+  assert.equal(imageErrorMessage(new ApiError(403, 'Forbidden'), 'banner'), 'You can only change your own banner.')
+  assert.equal(imageErrorMessage(new ApiError(422, 'Validation failed', {}), 'banner'), 'The banner is not a valid image.')
+  assert.equal(imageErrorMessage(new ApiError(503, 'Service Unavailable'), 'avatar'), 'The server is not responding. Try again in a moment.')
 })
