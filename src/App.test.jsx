@@ -120,6 +120,12 @@ test('un id invàlid mostra el 404 del recurs sense carregar res', () => {
   }
 })
 
+
+test('la ruta d’edició carrega la publicació i rebutja ids invàlids', () => {
+  assert.match(renderAt('/submissions/7/edit'), /Loading…/)
+  assert.match(renderAt('/submissions/abc/edit'), /Post not found/)
+})
+
 test('/threads mostra els fils de l’usuari del selector mentre carreguen', () => {
   for (const currentUser of users) {
     const html = renderAt('/threads', currentUser)

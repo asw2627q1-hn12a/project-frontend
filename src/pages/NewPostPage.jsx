@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { ApiError, post } from '../api/apiClient.js'
+import { post } from '../api/apiClient.js'
+import { newPostErrors, validateNewPost } from './newPostForm.js'
 import PageLayout from '../components/PageLayout.jsx'
 import './NewPostPage.css'
 
@@ -18,14 +19,7 @@ export default function NewPostPage() {
     const fields = new FormData(form)
     const title = fields.get('title').trim()
     const url = isLink ? fields.get('url').trim() : ''
-    const validationErrors = {}
-
-    if (!title) {
-      validationErrors.title = 'Enter a title.'
-    }
-    if (isLink && (!/^https?:\/\//i.test(url) || /\s/.test(url) || !URL.canParse(url))) {
-      validationErrors.url = 'Enter a valid URL starting with http:// or https://.'
-    }
+    const validationErrors = validateNewPost(title, url, isLink)
 
     setErrors(validationErrors)
     setMessage('')
@@ -43,33 +37,7 @@ export default function NewPostPage() {
       form.reset()
       setMessage('Post published.')
     } catch (error) {
-      const requestError = error instanceof ApiError ? error.message : 'Could not publish the post. Try again.'
-      if (error instanceof ApiError && error.status === 409) {
-        const existingId = error.body?.existing_submission_id
-        if (Number.isSafeInteger(existingId) && existingId > 0) {
-          setErrors({ submission: 'This link has already been posted.', existingId })
-          return
-        }
-      }
-
-      if (error instanceof ApiError && error.status === 422) {
-        const fieldErrors = {}
-        for (const field of ['title', isLink ? 'url' : 'text']) {
-          const messages = error.details?.[field]
-          if (Array.isArray(messages)) {
-            const message = messages.filter((value) => typeof value === 'string').join(' ')
-            if (message) fieldErrors[field] = message
-          }
-        }
-        setErrors({ submission: requestError, ...fieldErrors })
-        return
-      }
-
-      setErrors({
-        submission: error instanceof ApiError && error.status === 401
-          ? 'Select a demo user before publishing.'
-          : requestError,
-      })
+      setErrors(newPostErrors(error, isLink))
     } finally {
       setIsSubmitting(false)
     }

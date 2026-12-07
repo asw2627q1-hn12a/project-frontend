@@ -4,6 +4,7 @@ import { UserSelector } from './components/UserSelector.jsx'
 import { useCurrentUser } from './hooks/useCurrentUser.js'
 import CommentPage from './pages/CommentPage.jsx'
 import NewPostPage from './pages/NewPostPage.jsx'
+import EditSubmissionPage from './pages/EditSubmissionPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import PendingPage from './pages/PendingPage.jsx'
 import RecentCommentsPage from './pages/RecentCommentsPage.jsx'
@@ -40,6 +41,7 @@ function App() {
         <Route path="ask" element={<SubmissionListPage title="Ask" path="/api/ask" />} />
         <Route path="submit" element={<NewPostPage />} />
         <Route path="submissions/:id" element={<SubmissionPage />} />
+        <Route path="submissions/:id/edit" element={<EditSubmissionPage />} />
         <Route path="newcomments" element={<RecentCommentsPage />} />
         {/* La llista de comentaris recents és a /newcomments, com a Hacker News. */}
         <Route path="comments" element={<Navigate to="/newcomments" replace />} />
