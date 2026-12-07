@@ -1,5 +1,5 @@
 import { Children } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { commentsLabel, pluralize, timeAgo } from '../utils/format.js'
 import './SubmissionRow.css'
 
@@ -11,12 +11,14 @@ import './SubmissionRow.css'
  *  - favorite: estrella al costat del títol (#117).
  *  - actions: enllaços extra a la línia de detalls (hide, edit, delete...), separats amb "|".
  */
-export default function SubmissionRow({ submission, rank, vote, favorite, actions }) {
+export default function SubmissionRow({ submission, rank, vote, favorite, actions, className = '' }) {
   const { id, title, url, domain, points, comments_count: commentsCount, created_at: createdAt, author } = submission
   const detailPath = `/submissions/${id}`
+  const location = useLocation()
+  const from = location.pathname === detailPath ? location.state?.from : `${location.pathname}${location.search}${location.hash}`
 
   return (
-    <article className="submission-row">
+    <article className={`submission-row ${className}`.trim()}>
       {rank !== undefined && <span className="submission-rank">{rank}.</span>}
       <div className="submission-vote">{vote}</div>
 
@@ -24,7 +26,7 @@ export default function SubmissionRow({ submission, rank, vote, favorite, action
         <h2 className="submission-title-line">
           {url
             ? <a className="submission-title" href={url} target="_blank" rel="noopener noreferrer">{title}</a>
-            : <Link className="submission-title" to={detailPath}>{title}</Link>}
+            : <Link className="submission-title" to={detailPath} state={{ from }}>{title}</Link>}
           {domain && <span className="submission-domain">({domain})</span>}
           {favorite}
         </h2>
@@ -34,12 +36,12 @@ export default function SubmissionRow({ submission, rank, vote, favorite, action
           {' by '}
           <Link to={`/users/${author.id}`}>{author.username}</Link>
           {' '}
-          <Link to={detailPath}>
+          <Link to={detailPath} state={{ from }}>
             <time dateTime={createdAt} title={new Date(createdAt).toLocaleString()}>{timeAgo(createdAt)}</time>
           </Link>
           <span>
             <span className="submission-separator" aria-hidden="true">|</span>
-            <Link to={detailPath}>{commentsLabel(commentsCount)}</Link>
+            <Link to={detailPath} state={{ from }}>{commentsLabel(commentsCount)}</Link>
           </span>
           {Children.toArray(actions).map((action) => (
             <span key={action.key}>

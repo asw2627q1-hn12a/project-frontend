@@ -1,12 +1,13 @@
 import { useState } from 'react'
-import { useParams } from 'react-router'
-import { isNotFound } from '../api/apiClient.js'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import { del, isNotFound } from '../api/apiClient.js'
 import CommentForm from '../components/CommentForm.jsx'
 import CommentThread from '../components/CommentThread.jsx'
 import PageLayout from '../components/PageLayout.jsx'
 import RequestState from '../components/RequestState.jsx'
 import VotableSubmissionRow from '../components/VotableSubmissionRow.jsx'
 import { useApiData } from '../hooks/useApiData.js'
+import { useCurrentUser } from '../hooks/useCurrentUser.js'
 import { addComment, removeComment, replaceComment } from '../utils/commentTree.js'
 import { parseId } from '../utils/routeParams.js'
 import NotFoundPage from './NotFoundPage.jsx'
@@ -41,10 +42,28 @@ export default function SubmissionPage() {
  * ruta o d'usuari) no hi ha submission i el component es desmunta, així que en tornar a muntar-se
  * parteix de les dades noves.
  */
-function SubmissionDetail({ submission }) {
+export function SubmissionDetail({ submission }) {
+  const { currentUser } = useCurrentUser()
+  const location = useLocation()
+  const navigate = useNavigate()
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState('')
   const [comments, setComments] = useState(submission.comments)
   // Diferència amb comments_count: +1 per cada comentari creat i -1 per cada comentari esborrat.
   const [countChange, setCountChange] = useState(0)
+
+  async function handleDelete() {
+    if (deleting || !window.confirm('Delete this post and all its comments? This cannot be undone.')) return
+    setDeleting(true)
+    setDeleteError('')
+    try {
+      await del(`/api/submissions/${submission.id}`)
+      navigate(location.state?.from || '/', { replace: true })
+    } catch {
+      setDeleteError('Could not delete this post. Please try again.')
+      setDeleting(false)
+    }
+  }
 
   function handleCommentCreated(comment) {
     setComments((current) => addComment(current, comment))
@@ -58,8 +77,20 @@ function SubmissionDetail({ submission }) {
 
   return (
     <>
-      <VotableSubmissionRow submission={{ ...submission, comments_count: Math.max(0, submission.comments_count + countChange) }} />
+      <VotableSubmissionRow
+        className="submission-detail-row"
+        submission={{ ...submission, comments_count: Math.max(0, submission.comments_count + countChange) }}
+      />
       {submission.text && <p className="submission-text">{submission.text}</p>}
+      {submission.author?.id === currentUser.id && (
+        <div className="submission-actions" aria-label="Post actions">
+          <Link className="submission-action-edit" to={`/submissions/${submission.id}/edit`} state={{ from: location.state?.from }}>Edit post</Link>
+          <button type="button" className="submission-action-delete" disabled={deleting} onClick={handleDelete}>
+            {deleting ? 'Deleting…' : 'Delete post'}
+          </button>
+        </div>
+      )}
+      {deleteError && <p className="submission-action-error" role="alert">{deleteError}</p>}
 
       <section className="submission-comments" aria-label="Comments">
         <CommentForm submissionId={submission.id} onCreated={handleCommentCreated} />
