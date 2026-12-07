@@ -42,3 +42,25 @@ test('un error de xarxa conserva l’estat i mostra un missatge', async () => {
   assert.deepEqual(states, [])
   assert.equal(error, 'Could not complete the action. Try again.')
 })
+
+test('els favorits de comentaris fan servir la ruta de comentaris', async () => {
+  const fetchMock = mock.method(globalThis, 'fetch', async () => Response.json({ id: 8, favorited: true }, { status: 201 }))
+  const states = []
+  await handleFavoriteClick({ id: 8, resourceType: 'comment', favorited: false, setFavorited: (value) => states.push(value), setPending() {}, setError() {} })
+  assert.equal(fetchMock.mock.calls[0].arguments[0], '/api/comments/8/favorite')
+  assert.deepEqual(states, [true])
+})
+
+test('un comentari eliminat només permet retirar un favorit existent', () => {
+  assert.equal(renderToStaticMarkup(<FavoriteButton resource={{ id: 8, deleted: true, favorited: false }} resourceType="comment" />), '')
+  assert.match(renderToStaticMarkup(<FavoriteButton resource={{ id: 8, deleted: true, favorited: true }} resourceType="comment" />), /aria-label="Remove from favorites"/)
+})
+
+test('el 403 en afegir un comentari explica que ha estat eliminat', async () => {
+  mock.method(globalThis, 'fetch', async () => Response.json({ error: 'forbidden' }, { status: 403 }))
+  let error = ''
+  const states = []
+  await handleFavoriteClick({ id: 8, resourceType: 'comment', favorited: false, setFavorited: (value) => states.push(value), setPending() {}, setError: (value) => { error = value } })
+  assert.deepEqual(states, [])
+  assert.equal(error, 'Deleted comments cannot be added to favorites.')
+})
