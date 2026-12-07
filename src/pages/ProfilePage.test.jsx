@@ -1,0 +1,56 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { MemoryRouter } from 'react-router'
+import { CurrentUserContext } from '../context/CurrentUserContext.js'
+import { ProfileDetail } from './ProfilePage.jsx'
+
+const pg = { id: 11, username: 'pg' }
+const dhh = { id: 22, username: 'dhh' }
+
+const profile = {
+  id: 11,
+  username: 'pg',
+  created_at: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
+  karma: 42,
+  about: 'Student at FIB.\nI like Ruby.',
+  email: 'pg@example.com',
+  avatar_url: 'https://example.com/avatar.png',
+  banner_url: 'https://example.com/banner.svg',
+}
+
+function render(user, currentUser) {
+  return renderToStaticMarkup(
+    <MemoryRouter>
+      <CurrentUserContext.Provider value={{ currentUser, users: [pg, dhh], selectUser() {} }}>
+        <ProfileDetail user={user} />
+      </CurrentUserContext.Provider>
+    </MemoryRouter>,
+  )
+}
+
+test('el perfil mostra username, created, karma i about', () => {
+  const html = render(profile, dhh)
+
+  assert.ok(html.includes('<dt>user</dt><dd>pg</dd>'))
+  assert.match(html, /<dt>created<\/dt><dd><time dateTime="[^"]+" title="[^"]+">3 days ago<\/time><\/dd>/)
+  assert.ok(html.includes('<dt>karma</dt><dd>42</dd>'))
+  assert.ok(html.includes('<dd class="profile-about">Student at FIB.\nI like Ruby.</dd>'))
+})
+
+test('l’email només es mostra si l’usuari del selector és el del perfil', () => {
+  assert.ok(render(profile, pg).includes('<dt>email</dt><dd>pg@example.com</dd>'))
+  // Encara que l'API l'enviés, un altre usuari no el veu.
+  assert.ok(!render(profile, dhh).includes('pg@example.com'))
+})
+
+test('un about buit (null) no trenca el perfil', () => {
+  assert.ok(render({ ...profile, about: null }, dhh).includes('<dd class="profile-about"></dd>'))
+})
+
+test('el perfil no mostra l’avatar ni el banner (són de US121)', () => {
+  const html = render(profile, pg)
+
+  assert.ok(!html.includes('avatar.png'))
+  assert.ok(!html.includes('banner.svg'))
+})

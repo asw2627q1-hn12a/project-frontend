@@ -1,0 +1,26 @@
+/* Dades del perfil en dues columnes ("user:", "karma:"...), com a Hacker News. */
+.profile-data {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 14px;
+  max-width: 72ch;
+  margin: 0;
+}
+
+.profile-data dt {
+  color: var(--color-muted);
+}
+
+.profile-data dt::after {
+  content: ':';
+}
+
+.profile-data dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* L'about conserva els salts de línia que ha escrit l'usuari. */
+.profile-about {
+  white-space: pre-wrap;
+}
