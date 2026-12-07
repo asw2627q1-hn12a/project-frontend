@@ -13,8 +13,9 @@ import './CommentTree.css'
  * Espais per a altres H.U, sense haver de modificar el component:
  *  - favorite: estrella a la línia de detalls (#130).
  *  - actions: enllaços extra a la línia de detalls (reply, edit, delete...), separats amb "|".
+ *  - content: si té valor, es mostra en lloc del text (p. ex. el formulari d'edició de la #112).
  */
-export default function CommentItem({ comment, favorite, actions }) {
+export default function CommentItem({ comment, favorite, actions, content }) {
   const { id, body, deleted, author, created_at: createdAt } = comment
   const [voteState, setVoteState] = useState({ voted: comment.voted, points: comment.points })
   const time = (
@@ -60,7 +61,7 @@ export default function CommentItem({ comment, favorite, actions }) {
             </span>
           ))}
         </p>
-        <p className="comment-text">{body}</p>
+        {content || <p className="comment-text">{body}</p>}
       </div>
     </article>
   )

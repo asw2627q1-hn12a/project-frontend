@@ -1,4 +1,4 @@
-import { Outlet, Route, Routes, Link, useParams } from 'react-router'
+import { Navigate, Outlet, Route, Routes, Link } from 'react-router'
 import AppLayout from './components/AppLayout.jsx'
 import { UserSelector } from './components/UserSelector.jsx'
 import { useCurrentUser } from './hooks/useCurrentUser.js'
@@ -7,11 +7,12 @@ import NewPostPage from './pages/NewPostPage.jsx'
 import EditSubmissionPage from './pages/EditSubmissionPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import PendingPage from './pages/PendingPage.jsx'
-import { parseId } from './utils/routeParams.js'
+import RecentCommentsPage from './pages/RecentCommentsPage.jsx'
 import './styles.css'
 import SubmissionListPage from './pages/SubmissionListPage.jsx'
 import SearchPage from './pages/SearchPage.jsx'
 import SubmissionPage from './pages/SubmissionPage.jsx'
+import ThreadsPage from './pages/ThreadsPage.jsx'
 
 function RootLayout() {
   const { currentUser } = useCurrentUser()
@@ -30,13 +31,6 @@ function RootLayout() {
   )
 }
 
-function EditRoute() {
-  const id = parseId(useParams().id)
-  const { currentUser } = useCurrentUser()
-  if (!id) return <NotFoundPage title="Post not found" description="This post does not exist or has been deleted." />
-  return <EditSubmissionPage key={`${id}:${currentUser.id}`} id={id} currentUserId={currentUser.id} />
-}
-
 function App() {
   return (
     <Routes>
@@ -47,10 +41,12 @@ function App() {
         <Route path="ask" element={<SubmissionListPage title="Ask" path="/api/ask" />} />
         <Route path="submit" element={<NewPostPage />} />
         <Route path="submissions/:id" element={<SubmissionPage />} />
-        <Route path="submissions/:id/edit" element={<EditRoute />} />
-        <Route path="comments" element={<PendingPage title="Comments" />} />
+        <Route path="submissions/:id/edit" element={<EditSubmissionPage />} />
+        <Route path="newcomments" element={<RecentCommentsPage />} />
+        {/* La llista de comentaris recents és a /newcomments, com a Hacker News. */}
+        <Route path="comments" element={<Navigate to="/newcomments" replace />} />
         <Route path="comments/:id" element={<CommentPage />} />
-        <Route path="threads" element={<PendingPage title="Threads" />} />
+        <Route path="threads" element={<ThreadsPage />} />
         <Route path="users/:id" element={<PendingPage title="Profile" />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

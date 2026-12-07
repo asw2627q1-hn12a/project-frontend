@@ -1,32 +1,37 @@
-import { useEffect, useState } from 'react'
-import { get, put } from '../api/apiClient.js'
+import { useState } from 'react'
+import { Link, useParams } from 'react-router'
+import { isNotFound, put } from '../api/apiClient.js'
 import PageLayout from '../components/PageLayout.jsx'
+import RequestState from '../components/RequestState.jsx'
+import { useApiData } from '../hooks/useApiData.js'
+import { useCurrentUser } from '../hooks/useCurrentUser.js'
+import { parseId } from '../utils/routeParams.js'
+import NotFoundPage from './NotFoundPage.jsx'
 import { validateNewPost } from './newPostForm.js'
 import { editSubmissionErrors } from './editSubmissionErrors.js'
 import './EditSubmissionPage.css'
 
-export default function EditSubmissionPage({ id, currentUserId }) {
+export default function EditSubmissionPage() {
+  const id = parseId(useParams().id)
+  const { currentUser } = useCurrentUser()
+  const { data: submission, loading, error, reload } = useApiData(id ? `/api/submissions/${id}` : null)
+
+  if (!id || isNotFound(error)) return <NotFoundPage title="Post not found" description="This post does not exist or has been deleted." />
+
+  return (
+    <PageLayout title="Edit post">
+      <RequestState loading={loading} error={error} onRetry={reload} />
+      {submission && submission.author?.id !== currentUser.id && <p role="alert">Only the author can edit this post.</p>}
+      {submission && submission.author?.id === currentUser.id && <EditForm submission={submission} id={id} />}
+    </PageLayout>
+  )
+}
+
+function EditForm({ submission, id }) {
   const endpoint = '/api/submissions/' + id
-  const [submission, setSubmission] = useState(null)
-  const [loadError, setLoadError] = useState('')
   const [errors, setErrors] = useState({})
   const [saved, setSaved] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
-
-  useEffect(() => {
-    const controller = new AbortController()
-
-    get(endpoint, { signal: controller.signal }).then(
-      (data) => {
-        if (!controller.signal.aborted) setSubmission(data)
-      },
-      (error) => {
-        if (!controller.signal.aborted) setLoadError(error.status === 404 ? editSubmissionErrors(error).submission : 'Could not load this post. Try again.')
-      },
-    )
-
-    return () => controller.abort()
-  }, [endpoint])
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -35,7 +40,7 @@ export default function EditSubmissionPage({ id, currentUserId }) {
     const fields = new FormData(event.currentTarget)
     const title = fields.get('title').trim()
     const url = submission.submission_type === 'url' ? fields.get('url').trim() : null
-    const text = fields.get('text')
+    const text = fields.get('text').trim()
     setSaved(false)
     setErrors({})
 
@@ -57,13 +62,6 @@ export default function EditSubmissionPage({ id, currentUserId }) {
   }
 
   return (
-    <PageLayout title="Edit post">
-      {loadError && <p role="alert">{loadError}</p>}
-      {!submission && !loadError && <p role="status">Loading post…</p>}
-      {submission && submission.author?.id !== currentUserId && (
-        <p role="alert">Only the author can edit this post.</p>
-      )}
-      {submission && submission.author?.id === currentUserId && (
         <form className="edit-post-form" onSubmit={handleSubmit} noValidate aria-busy={isSaving}>
           <fieldset disabled={isSaving}>
             <label>
@@ -90,10 +88,8 @@ export default function EditSubmissionPage({ id, currentUserId }) {
             <button type="submit">{isSaving ? 'Saving…' : 'Save changes'}</button>
           </fieldset>
           {errors.submission && <p className="edit-post-error" id="edit-form-error" role="alert">{errors.submission}</p>}
-          {errors.existingId && <a href={`/submissions/${errors.existingId}`}>View existing post</a>}
-          <p role="status">{saved ? 'Changes saved.' : ''}</p>
+          {errors.existingId && <Link to={`/submissions/${errors.existingId}`}>View existing post</Link>}
+          <p role="status">{saved && <>Changes saved. <Link to={`/submissions/${id}`}>View post</Link></>}</p>
         </form>
-      )}
-    </PageLayout>
   )
 }

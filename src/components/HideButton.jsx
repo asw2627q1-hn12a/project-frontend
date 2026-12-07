@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { hideSubmission, unhideSubmission } from '../api/hide.js'
+import { describeInteractionError } from '../utils/interactionError.js'
 import './HideButton.css'
 
 // eslint-disable-next-line react-refresh/only-export-components -- Export necessari per provar el manejador del clic.
 export async function handleHideClick({ id, hidden, onHidden, onUnhidden, setPending, setError }) {
   setPending(true)
-  setError(false)
+  setError('')
   try {
     if (hidden) {
       await unhideSubmission(id)
@@ -14,8 +15,14 @@ export async function handleHideClick({ id, hidden, onHidden, onUnhidden, setPen
       await hideSubmission(id)
       onHidden?.()
     }
-  } catch {
-    setError(true)
+  } catch (error) {
+    const result = describeInteractionError(error, { action: hidden ? 'unhide' : 'hide' })
+    if (typeof result.hidden === 'boolean') {
+      if (hidden) onUnhidden?.()
+      else onHidden?.()
+    } else {
+      setError(result.message)
+    }
   } finally {
     setPending(false)
   }
@@ -23,7 +30,7 @@ export async function handleHideClick({ id, hidden, onHidden, onUnhidden, setPen
 
 export default function HideButton({ id, hidden, onHidden, onUnhidden }) {
   const [pending, setPending] = useState(false)
-  const [error, setError] = useState(false)
+  const [error, setError] = useState('')
 
   async function handleClick() {
     if (pending) return
@@ -35,7 +42,7 @@ export default function HideButton({ id, hidden, onHidden, onUnhidden }) {
       <button className="hide-button" type="button" onClick={handleClick} disabled={pending}>
         {hidden ? 'unhide' : 'hide'}
       </button>
-      {error && <span className="hide-error" role="alert">Could not update submission. Please try again.</span>}
+      {error && <span className="hide-error" role="alert">{error}</span>}
     </span>
   )
 }

@@ -11,7 +11,7 @@ const users = [
   { id: 33, username: 'matz', apiKey: 'test-matz-key' },
 ]
 
-const menuLinks = ['/', '/newest', '/threads', '/comments', '/ask', '/submit']
+const menuLinks = ['/', '/newest', '/threads', '/newcomments', '/ask', '/submit']
 
 function renderAt(path, currentUser = users[0]) {
   return renderToStaticMarkup(
@@ -48,8 +48,9 @@ test('el menú enllaça totes les seccions i només marca la ruta actual', () =>
   }
 })
 
-test('les subrutes marquen la secció pare però Home només es marca a la portada', () => {
-  assert.deepEqual(currentLinks(renderAt('/comments/5')), ['/comments'])
+test('el detall d’un comentari i el perfil no marquen cap secció del menú, ni Home', () => {
+  // El detall d'un comentari (/comments/:id) no és una subruta de Comments (/newcomments).
+  assert.deepEqual(currentLinks(renderAt('/comments/5')), [])
   assert.deepEqual(currentLinks(renderAt('/users/11')), [])
 })
 
@@ -121,6 +122,22 @@ test('un id invàlid mostra el 404 del recurs sense carregar res', () => {
 
 
 test('la ruta d’edició carrega la publicació i rebutja ids invàlids', () => {
-  assert.match(renderAt('/submissions/7/edit'), /Loading post…/)
+  assert.match(renderAt('/submissions/7/edit'), /Loading…/)
   assert.match(renderAt('/submissions/abc/edit'), /Post not found/)
+})
+
+test('/threads mostra els fils de l’usuari del selector mentre carreguen', () => {
+  for (const currentUser of users) {
+    const html = renderAt('/threads', currentUser)
+
+    assert.match(html, new RegExp(`<h1 class="page-title">Threads</h1><p class="page-description">Comments by ${currentUser.username} and their replies.</p></header><p class="request-state" role="status">Loading…</p>`))
+  }
+  assert.deepEqual(currentLinks(renderAt('/threads')), ['/threads'])
+})
+
+test('/newcomments mostra els comentaris recents mentre carreguen i marca Comments al menú', () => {
+  const html = renderAt('/newcomments')
+
+  assert.match(html, /<h1 class="page-title">Comments<\/h1><p class="page-description">The most recent comments on all posts.<\/p><\/header><p class="request-state" role="status">Loading…<\/p>/)
+  assert.deepEqual(currentLinks(html), ['/newcomments'])
 })

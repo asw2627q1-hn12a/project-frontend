@@ -34,6 +34,10 @@ test('oculta el botó per l’autor actual', () => {
   assert.equal(render({ author: currentUser }), '')
 })
 
+test('el botó de vot no falla si l’autor del comentari és null', () => {
+  assert.match(render({ author: null, resourceType: 'comment' }), /class="vote-button"/)
+})
+
 test('el clic per votar actualitza els punts retornats per l’API', async () => {
   const fetchMock = mock.method(globalThis, 'fetch', async () => Response.json({ id: 7, points: 15, voted: true }, { status: 201 }))
   const states = []
@@ -48,7 +52,7 @@ test('el clic per votar actualitza els punts retornats per l’API', async () =>
 
   assert.deepEqual(states, [{ voted: true, points: 15 }])
   assert.equal(pending, false)
-  assert.equal(error, false)
+  assert.equal(error, '')
   assert.equal(fetchMock.mock.calls[0].arguments[1].method, 'POST')
 })
 
@@ -79,17 +83,98 @@ test('el clic desactiva el botó mentre la petició espera', async () => {
   assert.equal(pending, false)
 })
 
-test('si falla el clic mostra l’error i deixa l’estat sense canvis', async () => {
-  mock.method(globalThis, 'fetch', async () => new Response(null, { status: 409 }))
-  const states = []
-  let error = false
+for (const [status, message] of [
+  [401, "The demo user's API key is not valid."],
+  [403, "You can't vote for your own post."],
+  [404, 'This post no longer exists.'],
+]) {
+  test(`el vot mostra el missatge adequat per a HTTP ${status}`, async () => {
+    mock.method(globalThis, 'fetch', async () => Response.json({ error: 'test_error' }, { status }))
+    let error = ''
+    const states = []
+    await handleVoteClick({
+      resourceType: 'submission', resourceId: 7, voted: false, points: 3,
+      onVoteStateChange: (state) => states.push(state), setPending() {},
+      setError: (value) => { error = value },
+    })
+    assert.equal(error, message)
+    assert.deepEqual(states, [])
+  })
+}
+
+test('el vot de comentari mostra el missatge de comentari esborrat al 403', async () => {
+  mock.method(globalThis, 'fetch', async () => Response.json({ error: 'forbidden' }, { status: 403 }))
+  let error = ''
   await handleVoteClick({
     resourceType: 'comment', resourceId: 8, voted: false, points: 1,
+    setPending() {}, setError: (value) => { error = value },
+  })
+  assert.equal(error, "You can't vote for your own or a deleted comment.")
+})
+
+test('el 409 en votar consulta el GET i resincronitza els punts del servidor', async () => {
+  const fetchMock = mock.method(globalThis, 'fetch', async (url) => url.endsWith('/vote')
+    ? Response.json({ error: 'conflict' }, { status: 409 })
+    : Response.json({ id: 7, voted: true, points: 18 }))
+  const states = []
+  let error = ''
+  await handleVoteClick({
+    resourceType: 'submission', resourceId: 7, voted: false, points: 3,
+    onVoteStateChange: (state) => states.push(state), setPending() {},
+    setError: (value) => { error = value },
+  })
+  assert.deepEqual(states, [{ voted: true, points: 18 }])
+  assert.equal(error, '')
+  assert.equal(fetchMock.mock.calls.length, 2)
+  assert.equal(fetchMock.mock.calls[1].arguments[0], '/api/submissions/7')
+  assert.equal(fetchMock.mock.calls[1].arguments[1].method, 'GET')
+})
+
+test('el 409 en treure el vot consulta el GET i resincronitza els punts del servidor', async () => {
+  const fetchMock = mock.method(globalThis, 'fetch', async (url) => url.endsWith('/vote')
+    ? Response.json({ error: 'conflict' }, { status: 409 })
+    : Response.json({ id: 8, voted: false, points: 6 }))
+  const states = []
+  let error = ''
+  await handleVoteClick({
+    resourceType: 'comment', resourceId: 8, voted: true, points: 4,
+    onVoteStateChange: (state) => states.push(state), setPending() {},
+    setError: (value) => { error = value },
+  })
+  assert.deepEqual(states, [{ voted: false, points: 6 }])
+  assert.equal(error, '')
+  assert.equal(fetchMock.mock.calls.length, 2)
+  assert.equal(fetchMock.mock.calls[1].arguments[0], '/api/comments/8')
+  assert.equal(fetchMock.mock.calls[1].arguments[1].method, 'GET')
+})
+
+test('si falla el GET després d’un 409 mostra l’error genèric i no canvia l’estat', async () => {
+  let requests = 0
+  mock.method(globalThis, 'fetch', async () => {
+    requests++
+    return requests === 1
+      ? Response.json({ error: 'conflict' }, { status: 409 })
+      : Response.json({ error: 'unavailable' }, { status: 503 })
+  })
+  const states = []
+  let error = ''
+  await handleVoteClick({
+    resourceType: 'submission', resourceId: 7, voted: false, points: 3,
     onVoteStateChange: (state) => states.push(state), setPending() {},
     setError: (value) => { error = value },
   })
   assert.deepEqual(states, [])
-  assert.equal(error, true)
+  assert.equal(error, 'Could not complete the action. Try again.')
+})
+
+test('un error de xarxa mostra el missatge genèric', async () => {
+  mock.method(globalThis, 'fetch', async () => { throw new TypeError('Failed to fetch') })
+  let error = ''
+  await handleVoteClick({
+    resourceType: 'submission', resourceId: 7, voted: false, points: 3,
+    setPending() {}, setError: (value) => { error = value },
+  })
+  assert.equal(error, 'Could not complete the action. Try again.')
 })
 
 test('la fila adaptable connecta el control i manté el contracte de SubmissionRow', () => {
