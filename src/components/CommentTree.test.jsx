@@ -51,6 +51,12 @@ test('el botó de vot surt als comentaris d’altres usuaris però no als propis
   assert.match(render(<CommentItem comment={comment(5, [], { author: pg })} />), /class="comment-vote"><\/div>/)
 })
 
+test('el favorit apareix en comentaris propis i permet retirar-lo dels eliminats', () => {
+  assert.match(render(<CommentItem comment={comment(5, [], { author: pg })} />), /aria-label="Add to favorites"/)
+  assert.match(render(<CommentItem comment={{ ...deleted(6), favorited: true }} />), /aria-label="Remove from favorites"/)
+  assert.doesNotMatch(render(<CommentItem comment={deleted(6)} />), /favorite-button/)
+})
+
 test('un comentari eliminat no mostra text, autor ni vot, però sí el temps', () => {
   const html = render(<CommentItem comment={deleted(6)} />)
 

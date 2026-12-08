@@ -2,6 +2,7 @@ import { Children, useState } from 'react'
 import { Link } from 'react-router'
 import { pluralize, timeAgo } from '../utils/format.js'
 import VoteButton from './VoteButton.jsx'
+import FavoriteButton from './FavoriteButton.jsx'
 import './CommentTree.css'
 
 /*
@@ -18,6 +19,8 @@ import './CommentTree.css'
 export default function CommentItem({ comment, favorite, actions, content }) {
   const { id, body, deleted, author, created_at: createdAt } = comment
   const [voteState, setVoteState] = useState({ voted: comment.voted, points: comment.points })
+  const [favorited, setFavorited] = useState(Boolean(comment.favorited))
+  const favoriteControl = favorite ?? <FavoriteButton resource={{ ...comment, favorited }} resourceType="comment" onFavoriteChange={setFavorited} />
   const time = (
     <Link to={`/comments/${id}`}>
       <time dateTime={createdAt} title={new Date(createdAt).toLocaleString()}>{timeAgo(createdAt)}</time>
@@ -28,7 +31,7 @@ export default function CommentItem({ comment, favorite, actions, content }) {
     return (
       <article className="comment comment-deleted">
         <div className="comment-vote" />
-        <p className="comment-meta">[deleted] {time}</p>
+        <p className="comment-meta">[deleted] {time}{favoriteControl}</p>
       </article>
     )
   }
@@ -53,7 +56,7 @@ export default function CommentItem({ comment, favorite, actions, content }) {
           <Link to={`/users/${author.id}`}>{author.username}</Link>
           {' '}
           {time}
-          {favorite}
+          {favoriteControl}
           {Children.toArray(actions).map((action) => (
             <span key={action.key}>
               <span className="comment-separator" aria-hidden="true">|</span>

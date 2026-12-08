@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import SubmissionRow from './SubmissionRow.jsx'
 import VoteButton from './VoteButton.jsx'
+import FavoriteButton from './FavoriteButton.jsx'
 
 export default function VotableSubmissionRow({ submission, ...props }) {
   // L'estat del vot es copia de les props només en muntar el component.
@@ -11,6 +12,7 @@ export default function VotableSubmissionRow({ submission, ...props }) {
     <SubmissionRow
       submission={currentSubmission}
       {...props}
+      favorite={props.favorite ?? <FavoriteButton submission={submission} />}
       vote={<VoteButton
         resourceType="submission"
         resourceId={submission.id}

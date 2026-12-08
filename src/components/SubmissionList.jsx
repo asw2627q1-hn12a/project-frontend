@@ -1,4 +1,5 @@
 import SubmissionRow from './SubmissionRow.jsx'
+import FavoriteButton from './FavoriteButton.jsx'
 
 /*
  * Llista numerada de submissions (portada, newest, ask, cerca...).
@@ -14,7 +15,7 @@ export default function SubmissionList({ submissions, renderVote, renderFavorite
             submission={submission}
             rank={index + 1}
             vote={renderVote?.(submission)}
-            favorite={renderFavorite?.(submission)}
+            favorite={renderFavorite ? renderFavorite(submission) : <FavoriteButton submission={submission} />}
             actions={renderActions?.(submission)}
           />
         </li>
