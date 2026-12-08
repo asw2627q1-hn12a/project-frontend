@@ -2,18 +2,28 @@
 
 Client web SPA de Hacker News amb React i Vite (JavaScript), per consumir l'API REST Rails amb la capçalera `X-API-Key`.
 
+## Equip i enllaços
+
+Equip hn12a: Vinyet Amorós, Martina Maldonado, Héctor Gutiérrez, Joel Novio i Marc Rodríguez.
+
+- [Projecte Taiga](https://tree.taiga.io/project/hectorgutierrezz-assw2627q1_hn12a)
+- Frontend: encara no està desplegat; en local, normalment a [http://localhost:5173](http://localhost:5173).
+- [API desplegada](https://asw2627q1-hn12-project.onrender.com/api) i [repositori del backend](https://github.com/asw2627q1-hn12a/project).
+
 ## Requisits
 
 - Node.js 24 i npm (verificat amb Node.js 24.22.1).
 
 ## Instal·lació i desenvolupament
 
-```powershell
+```sh
 npm install
 npm run dev
 ```
 
-Obre l'URL local que mostra Vite al terminal.
+Obre l'URL local que mostra Vite al terminal (normalment `http://localhost:5173`). Per defecte, Vite envia les peticions `/api` al backend local a `http://localhost:3000`, que ha d'estar en marxa. Segueix el README del backend per configurar-lo i arrencar-lo.
+
+Per canviar el destí del proxy local, configura `VITE_PROXY_TARGET` a `.env.local`. Per connectar directament amb una API desplegada, configura `VITE_API_BASE_URL` amb el seu origen, sense `/api` al final. Reinicia Vite després de canviar aquestes variables.
 
 ## Usuaris de demo
 
@@ -26,6 +36,10 @@ bin/rails runner 'User.where(username: %w[pg dhh matz]).each { |u| puts [u.usern
 Cada línia mostra `username id api_key`. Copia l'ID i la clau junts a les variables `VITE_DEMO_<USUARI>_ID` i `VITE_DEMO_<USUARI>_KEY` corresponents. Els IDs han de ser enters positius diferents i totes les claus han de tenir valor. Si la configuració falta o és invàlida, el client mostra a pantalla els noms de les variables que cal revisar, sense mostrar-ne els valors.
 
 `.env.local` queda exclòs de Git. Les variables `VITE_*` s'inclouen al bundle i són visibles al navegador: **no són secretes** i només s'hi han de posar claus de comptes de demo. Reinicia Vite després de modificar-les; si publiques un build, cal tornar-lo a generar.
+
+## Selector d'usuaris
+
+El selector permet canviar entre els tres usuaris de demo sense iniciar sessió. En seleccionar-ne un, el client utilitza la seva clau API per a les peticions i torna a carregar les dades que depenen de l'usuari, com els vots i els favorits. La selecció es desa al navegador i es recupera en tornar a obrir l'aplicació, si l'emmagatzematge local està disponible.
 
 ## Comprovacions
 
