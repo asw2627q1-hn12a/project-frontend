@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useLocation, useParams } from 'react-router'
 import { isNotFound, put } from '../api/apiClient.js'
 import PageLayout from '../components/PageLayout.jsx'
 import RequestState from '../components/RequestState.jsx'
@@ -14,6 +14,7 @@ import './EditSubmissionPage.css'
 export default function EditSubmissionPage() {
   const id = parseId(useParams().id)
   const { currentUser } = useCurrentUser()
+  const location = useLocation()
   const { data: submission, loading, error, reload } = useApiData(id ? `/api/submissions/${id}` : null)
 
   if (!id || isNotFound(error)) return <NotFoundPage title="Post not found" description="This post does not exist or has been deleted." />
@@ -22,12 +23,12 @@ export default function EditSubmissionPage() {
     <PageLayout title="Edit post">
       <RequestState loading={loading} error={error} onRetry={reload} />
       {submission && submission.author?.id !== currentUser.id && <p role="alert">Only the author can edit this post.</p>}
-      {submission && submission.author?.id === currentUser.id && <EditForm submission={submission} id={id} />}
+      {submission && submission.author?.id === currentUser.id && <EditForm submission={submission} id={id} from={location.state?.from} />}
     </PageLayout>
   )
 }
 
-function EditForm({ submission, id }) {
+function EditForm({ submission, id, from }) {
   const endpoint = '/api/submissions/' + id
   const [errors, setErrors] = useState({})
   const [saved, setSaved] = useState(false)
@@ -89,7 +90,7 @@ function EditForm({ submission, id }) {
           </fieldset>
           {errors.submission && <p className="edit-post-error" id="edit-form-error" role="alert">{errors.submission}</p>}
           {errors.existingId && <Link to={`/submissions/${errors.existingId}`}>View existing post</Link>}
-          <p role="status">{saved && <>Changes saved. <Link to={`/submissions/${id}`}>View post</Link></>}</p>
+          <p role="status">{saved && <>Changes saved. <Link to={`/submissions/${id}`} state={{ from }}>View post</Link></>}</p>
         </form>
   )
 }

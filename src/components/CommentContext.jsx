@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import './CommentContext.css'
 
 /*
@@ -8,9 +8,12 @@ import './CommentContext.css'
  * Ús: <CommentContext comment={comment} />
  */
 export default function CommentContext({ comment }) {
+  const location = useLocation()
+  const from = `${location.pathname}${location.search}${location.hash}`
+
   return (
     <nav className="comment-context" aria-label="Comment context">
-      <Link to={`/submissions/${comment.submission_id}`}>View post</Link>
+      <Link to={`/submissions/${comment.submission_id}`} state={{ from }}>View post</Link>
       {comment.parent_id && (
         <span>
           <span className="comment-separator" aria-hidden="true">|</span>
