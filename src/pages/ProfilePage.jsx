@@ -43,15 +43,19 @@ export default function ProfilePage() {
  * isOwner: l'usuari del selector és el del perfil (pot editar-lo i veure les seves llistes privades).
  * Mentre useApiData carrega (canvi de ruta o d'usuari) el component es desmunta, així que en
  * tornar a muntar-se parteix de les dades noves.
+ * updateFields només canvia els camps que rep: cada operació (avatar, banner, formulari) hi passa
+ * només els seus. Així, si dues peticions se solapen, la resposta que arriba l'última (que porta
+ * una còpia sencera del perfil) no torna a posar els valors antics dels camps de l'altra.
  */
 export function ProfileDetail({ user: initialUser }) {
   const { currentUser } = useCurrentUser()
   const [user, setUser] = useState(initialUser)
   const isOwner = currentUser.id === user.id
+  const updateFields = (changes) => setUser((current) => ({ ...current, ...changes }))
 
   return (
     <>
-      <ProfileImages user={user} onUserChange={setUser} />
+      <ProfileImages user={user} onUserChange={updateFields} />
 
       <dl className="profile-data">
         <dt>user</dt>
@@ -74,7 +78,7 @@ export function ProfileDetail({ user: initialUser }) {
         )}
       </dl>
 
-      {isOwner && <ProfileForm user={user} onUpdated={setUser} />}
+      {isOwner && <ProfileForm user={user} onUpdated={updateFields} />}
 
       <ProfileNav userId={user.id} isOwner={isOwner} />
     </>
@@ -93,7 +97,9 @@ export async function saveProfile({ userId, about, email, onUpdated, setErrors, 
   setErrors({})
   setIsSubmitting(true)
   try {
-    onUpdated(await updateUser(userId, { about: about.trim(), email: email.trim() }))
+    const updated = await updateUser(userId, { about: about.trim(), email: email.trim() })
+    // Només els camps del formulari: la resta (avatar, banner) pot haver canviat mentrestant.
+    onUpdated({ about: updated.about, email: updated.email })
     setMessage('Profile updated.')
   } catch (error) {
     setErrors(profileErrors(error))
@@ -104,7 +110,7 @@ export async function saveProfile({ userId, about, email, onUpdated, setErrors, 
 
 /*
  * Formulari per editar l'about i l'email del perfil propi.
- * onUpdated rep el perfil que retorna l'API perquè ProfileDetail mostri les dades noves.
+ * onUpdated rep { about, email } de la resposta de l'API perquè ProfileDetail mostri les dades noves.
  */
 function ProfileForm({ user, onUpdated }) {
   const [errors, setErrors] = useState({})

@@ -3,6 +3,7 @@ import { afterEach, mock, test } from 'node:test'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { ApiError } from '../api/apiClient.js'
 import { CurrentUserContext } from '../context/CurrentUserContext.js'
+import { saveProfile } from '../pages/ProfilePage.jsx'
 import ProfileImages, { changeImage, imageErrorMessage } from './ProfileImages.jsx'
 
 const pg = { id: 11, username: 'pg' }
@@ -46,7 +47,7 @@ test('un altre usuari veu les imatges però cap control', () => {
   assert.doesNotMatch(html, /<form/)
 })
 
-test('changeImage puja la imatge i passa el perfil actualitzat a onUserChange', async () => {
+test('changeImage puja la imatge i passa només la URL nova a onUserChange', async () => {
   const updated = { ...profile, avatar_url: 'http://api.test/new.png' }
   const fetchMock = mock.method(globalThis, 'fetch', async () => Response.json(updated))
   const file = new File(['png'], 'new.png', { type: 'image/png' })
@@ -63,7 +64,7 @@ test('changeImage puja la imatge i passa el perfil actualitzat a onUserChange', 
   assert.equal(url, '/api/users/11/avatar')
   assert.equal(options.method, 'PUT')
   assert.equal(options.body.get('image').name, 'new.png')
-  assert.deepEqual(changedUser, updated)
+  assert.deepEqual(changedUser, { avatar_url: 'http://api.test/new.png' })
   assert.equal(pending, false)
 })
 
@@ -79,7 +80,33 @@ test('changeImage sense fitxer elimina la imatge amb DELETE', async () => {
   const [url, options] = fetchMock.mock.calls[0].arguments
   assert.equal(url, '/api/users/11/banner')
   assert.equal(options.method, 'DELETE')
-  assert.deepEqual(changedUser, profile)
+  assert.deepEqual(changedUser, { banner_url: profile.banner_url })
+})
+
+test('si les respostes arriben en ordre invers, la més antiga no trepitja els canvis nous', async () => {
+  // Respostes que es resolen a mà: primer es puja l'avatar (petició antiga) i després es desa
+  // l'about (petició nova), però la de l'avatar arriba l'última amb l'about encara antic.
+  const pending = {}
+  mock.method(globalThis, 'fetch', (url) => new Promise((resolve) => { pending[url] = resolve }))
+  let state = { ...profile, about: 'Old about', email: 'pg@example.com' }
+  const updateFields = (changes) => { state = { ...state, ...changes } }
+
+  const avatarUpload = changeImage({
+    userId: 11, kind: 'avatar', file: new File(['png'], 'new.png', { type: 'image/png' }),
+    onUserChange: updateFields, setPending() {}, setError() {},
+  })
+  const profileSave = saveProfile({
+    userId: 11, about: 'New about', email: 'pg@example.com',
+    onUpdated: updateFields, setErrors() {}, setMessage() {}, setIsSubmitting() {},
+  })
+
+  pending['/api/users/11'](Response.json({ ...state, about: 'New about' }))
+  await profileSave
+  pending['/api/users/11/avatar'](Response.json({ ...profile, about: 'Old about', avatar_url: 'http://api.test/new.png' }))
+  await avatarUpload
+
+  assert.equal(state.about, 'New about')
+  assert.equal(state.avatar_url, 'http://api.test/new.png')
 })
 
 test('un 422 mostra el motiu de details del camp i no crida onUserChange', async () => {

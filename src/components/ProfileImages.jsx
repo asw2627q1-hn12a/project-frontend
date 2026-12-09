@@ -8,8 +8,9 @@ import './ProfileImages.css'
  * Banner i avatar d'un perfil (#141). Tothom veu avatar_url i banner_url (si no n'hi ha cap de
  * pujada, l'API hi posa les imatges per defecte). Només el propietari (l'usuari del selector) veu
  * els controls per canviar-les.
- * Ús: <ProfileImages user={user} onUserChange={setUser} />
- * onUserChange rep el perfil (esquema User) que retorna l'API després de cada canvi.
+ * Ús: <ProfileImages user={user} onUserChange={updateFields} />
+ * onUserChange rep només el camp que ha canviat ({ avatar_url } o { banner_url }), amb el valor que
+ * retorna l'API; ProfileDetail el combina amb la resta del perfil.
  */
 export default function ProfileImages({ user, onUserChange }) {
   const { currentUser } = useCurrentUser()
@@ -31,7 +32,11 @@ export async function changeImage({ userId, kind, file, onUserChange, setPending
   setPending(true)
   setError('')
   try {
-    onUserChange(await (file ? uploadUserImage(userId, kind, file) : deleteUserImage(userId, kind)))
+    const updated = await (file ? uploadUserImage(userId, kind, file) : deleteUserImage(userId, kind))
+    // Només la URL d'aquesta imatge: si una altra operació del perfil se solapa, la seva resposta
+    // no queda trepitjada per les dades antigues d'aquesta (i al revés).
+    const field = `${kind}_url`
+    onUserChange({ [field]: updated[field] })
   } catch (error) {
     setError(imageErrorMessage(error, kind))
   } finally {
