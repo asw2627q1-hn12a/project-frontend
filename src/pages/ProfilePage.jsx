@@ -81,10 +81,29 @@ export function ProfileDetail({ user: initialUser }) {
 }
 
 /*
- * Formulari per editar l'about i l'email del perfil propi: PATCH /api/users/{id} amb { about, email }.
+ * Desa el perfil (PATCH /api/users/{id} amb { about, email }) i actualitza l'estat del formulari.
+ * L'email pot quedar buit: l'API l'accepta (GitHub no sempre en dona) i només en valida el format,
+ * així que el formulari no el comprova i mostra el 422 que torni l'API al costat del camp.
+ * S'exporta per provar-la sense navegador, com handleHideClick.
+ */
+// eslint-disable-next-line react-refresh/only-export-components -- Export necessari per provar el desament.
+export async function saveProfile({ userId, about, email, onUpdated, setErrors, setMessage, setIsSubmitting }) {
+  setMessage('')
+  setErrors({})
+  setIsSubmitting(true)
+  try {
+    onUpdated(await updateUser(userId, { about: about.trim(), email: email.trim() }))
+    setMessage('Profile updated.')
+  } catch (error) {
+    setErrors(profileErrors(error))
+  } finally {
+    setIsSubmitting(false)
+  }
+}
+
+/*
+ * Formulari per editar l'about i l'email del perfil propi.
  * onUpdated rep el perfil que retorna l'API perquè ProfileDetail mostri les dades noves.
- * Els errors de l'API (p. ex. el 422 d'un email sense format correcte) es mostren al costat del
- * camp. L'email no es pot deixar buit: l'API l'accepta, però el perfil es quedaria sense email.
  */
 function ProfileForm({ user, onUpdated }) {
   const [errors, setErrors] = useState({})
@@ -93,32 +112,20 @@ function ProfileForm({ user, onUpdated }) {
   const aboutId = useId()
   const emailId = useId()
 
-  async function handleSubmit(event) {
+  function handleSubmit(event) {
     event.preventDefault()
     if (isSubmitting) return
 
-    const form = event.currentTarget
-    const fields = new FormData(form)
-    const about = fields.get('about').trim()
-    const email = fields.get('email').trim()
-
-    setMessage('')
-    if (!email) {
-      setErrors({ email: 'Enter an email.' })
-      form.elements.namedItem('email').focus()
-      return
-    }
-
-    setErrors({})
-    setIsSubmitting(true)
-    try {
-      onUpdated(await updateUser(user.id, { about, email }))
-      setMessage('Profile updated.')
-    } catch (error) {
-      setErrors(profileErrors(error))
-    } finally {
-      setIsSubmitting(false)
-    }
+    const fields = new FormData(event.currentTarget)
+    saveProfile({
+      userId: user.id,
+      about: fields.get('about'),
+      email: fields.get('email'),
+      onUpdated,
+      setErrors,
+      setMessage,
+      setIsSubmitting,
+    })
   }
 
   return (

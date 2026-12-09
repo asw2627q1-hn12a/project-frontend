@@ -21,9 +21,9 @@ function RootLayout() {
     <AppLayout account={(
       <div className="account-controls">
         <UserSelector />
-          <Link className="account-profile" to={`/users/${currentUser.id}`}>
-            Profile de {currentUser.username}
-          </Link>
+        <Link className="account-profile" to={`/users/${currentUser.id}`}>
+          {currentUser.username}&apos;s profile
+        </Link>
       </div>
     )}>
       <Outlet />
