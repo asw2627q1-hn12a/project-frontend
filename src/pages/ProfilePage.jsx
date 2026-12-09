@@ -3,6 +3,7 @@ import { useParams } from 'react-router'
 import { isNotFound } from '../api/apiClient.js'
 import { updateUser, userPath } from '../api/users.js'
 import PageLayout from '../components/PageLayout.jsx'
+import ProfileNav from '../components/ProfileNav.jsx'
 import RequestState from '../components/RequestState.jsx'
 import { useApiData } from '../hooks/useApiData.js'
 import { useCurrentUser } from '../hooks/useCurrentUser.js'
@@ -74,7 +75,7 @@ export function ProfileDetail({ user: initialUser }) {
 
       {isOwner && <ProfileForm user={user} onUpdated={setUser} />}
 
-      {/* US120: aquí, sota les dades del perfil, <ProfileNav userId={user.id} isOwner={isOwner} /> (llistes). */}
+      <ProfileNav userId={user.id} isOwner={isOwner} />
     </>
   )
 }

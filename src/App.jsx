@@ -6,6 +6,7 @@ import CommentPage from './pages/CommentPage.jsx'
 import NewPostPage from './pages/NewPostPage.jsx'
 import EditSubmissionPage from './pages/EditSubmissionPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
+import ProfileListPage from './pages/ProfileListPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
 import RecentCommentsPage from './pages/RecentCommentsPage.jsx'
 import './styles.css'
@@ -48,6 +49,7 @@ function App() {
         <Route path="comments/:id" element={<CommentPage />} />
         <Route path="threads" element={<ThreadsPage />} />
         <Route path="users/:id" element={<ProfilePage />} />
+        <Route path="users/:id/:list" element={<ProfileListPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

@@ -142,6 +142,38 @@ test('/newcomments mostra els comentaris recents mentre carreguen i marca Commen
   assert.deepEqual(currentLinks(html), ['/newcomments'])
 })
 
+test('les llistes del perfil mostren el títol i els enllaços del perfil mentre carreguen', () => {
+  const html = renderAt('/users/22/favorite_comments')
+
+  assert.match(html, /<h1 class="page-title">Favorite comments<\/h1><\/header><nav class="profile-nav"/)
+  assert.match(html, /<p class="request-state" role="status">Loading…<\/p>/)
+  assert.deepEqual(currentLinks(html), [])
+})
+
+test('una llista del perfil que no existeix o d’un id invàlid mostra el 404', () => {
+  for (const path of ['/users/11/foo', '/users/11/constructor']) {
+    const html = renderAt(path)
+
+    assert.ok(html.includes('Page not found'), path)
+    assert.ok(!html.includes('Loading…'), path)
+  }
+  for (const path of ['/users/abc/submissions', '/users/0/comments']) {
+    const html = renderAt(path)
+
+    assert.ok(html.includes('User not found'), path)
+    assert.ok(!html.includes('Loading…'), path)
+  }
+})
+
+test('una llista privada es demana a l’API també des de l’URL d’un altre usuari', () => {
+  // L'API decideix si es pot veure (403 si no és el propietari); la pàgina no es trenca mentre carrega.
+  const html = renderAt('/users/22/hidden', users[0])
+
+  assert.match(html, /<h1 class="page-title">Hidden submissions<\/h1>/)
+  assert.ok(!html.includes('href="/users/22/hidden"'))
+  assert.ok(html.includes('Loading…'))
+})
+
 test('/users/:id mostra el perfil mentre carrega i un id invàlid mostra el 404 sense carregar res', () => {
   assert.match(renderAt('/users/11'), /<h1 class="page-title">Profile<\/h1><\/header><p class="request-state" role="status">Loading…<\/p>/)
   for (const id of ['abc', '0', '-3', '7a']) {
