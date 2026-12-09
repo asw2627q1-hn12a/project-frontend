@@ -18,7 +18,7 @@ test('el selector associa el label al camp i mostra els tres IDs numèrics', () 
       </CurrentUserContext.Provider>,
     )
 
-    assert.match(html, /<label for="current-user">Usuari de demo: /)
+    assert.match(html, /<label for="current-user">Demo user: /)
     assert.match(html, /<select[^>]*id="current-user"/)
     assert.equal([...html.matchAll(/<option\b/g)].length, 3)
     assert.ok(html.includes(`<option value="${currentUser.id}" selected="">${currentUser.username}</option>`))
