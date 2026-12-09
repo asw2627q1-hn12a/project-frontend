@@ -1,0 +1,99 @@
+.profile-images {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+/* El banner es puja a 1200x200 (6:1) i l'avatar a 400x400; object-fit retalla només a la vista. */
+.profile-banner-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 6 / 1;
+  object-fit: cover;
+  border: 1px solid var(--color-border);
+  background: var(--color-sidebar);
+}
+
+.profile-avatar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.profile-avatar-image {
+  display: block;
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-sidebar);
+}
+
+.profile-banner .profile-image-form {
+  margin-top: 6px;
+}
+
+.profile-image-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.profile-image-label {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.profile-image-label input {
+  max-width: 100%;
+  font: inherit;
+}
+
+.profile-image-buttons {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.profile-image-submit {
+  padding: 4px 12px;
+  border: 1px solid var(--color-primary);
+  background: var(--color-primary);
+  color: white;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.profile-image-link {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.profile-image-fields:disabled button {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.profile-image-error {
+  margin: 6px 0 0;
+  color: #9c2c2c;
+  font-size: 0.875rem;
+}

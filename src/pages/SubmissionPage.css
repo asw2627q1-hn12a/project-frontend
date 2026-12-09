@@ -1,0 +1,77 @@
+/* Text d'una submission Ask, alineat amb el títol de SubmissionRow (columnes de rank i de vot i els seus espais). */
+.submission-text {
+  max-width: 72ch;
+  margin: 10px 0 0;
+  padding-left: 32px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.submission-detail-row {
+  border-bottom: 0;
+}
+
+.submission-comments {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border);
+  max-width: 72ch;
+}
+
+@media (max-width: 700px) {
+  .submission-text {
+    padding-left: 30px;
+  }
+}
+
+.submission-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0 0 32px;
+}
+
+.submission-actions a,
+.submission-actions button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 6px 14px;
+  border: 1px solid var(--color-primary);
+  background: var(--color-input);
+  color: var(--color-primary-dark);
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.submission-actions a:hover {
+  background: var(--color-selected);
+}
+
+.submission-actions .submission-action-delete {
+  border-color: #b57a78;
+  color: #8d2929;
+}
+
+.submission-actions .submission-action-delete:hover:not(:disabled) {
+  background: #faeae7;
+}
+
+.submission-actions button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.submission-action-error {
+  margin: 10px 0 0 32px;
+  color: #9c2c2c;
+}
+
+@media (max-width: 700px) {
+  .submission-actions,
+  .submission-action-error {
+    margin-left: 30px;
+  }
+}

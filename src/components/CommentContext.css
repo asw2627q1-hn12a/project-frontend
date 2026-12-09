@@ -1,0 +1,14 @@
+/* Enllaços a la submission i al comentari pare, sobre un comentari o un fil. */
+.comment-context {
+  margin-bottom: 8px;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.comment-context a {
+  color: inherit;
+}
+
+.comment-context a:hover {
+  color: var(--color-primary-dark);
+}

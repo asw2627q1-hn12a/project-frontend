@@ -1,0 +1,17 @@
+/* Llistes de comentaris amb el seu context: /threads (#123) i /newcomments (#122). */
+.comment-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Cada element (un fil o un comentari) queda separat del següent. */
+.comment-list-item {
+  max-width: 72ch;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.comment-list-item:first-child {
+  padding-top: 0;
+}

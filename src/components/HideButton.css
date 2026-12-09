@@ -1,0 +1,38 @@
+.hide-control {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.hide-button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.hide-button:hover:not(:disabled) {
+  color: var(--color-primary-dark);
+  text-decoration: underline;
+}
+
+.hide-button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.hide-error {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 1;
+  padding: 4px 8px;
+  border: 1px solid var(--color-border);
+  background: var(--color-paper);
+  width: max-content;
+  max-width: 24rem;
+  color: #a12622;
+  font-size: 0.75rem;
+}

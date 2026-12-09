@@ -1,0 +1,185 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { MemoryRouter } from 'react-router'
+import App from './App.jsx'
+import { CurrentUserContext } from './context/CurrentUserContext.js'
+
+const users = [
+  { id: 11, username: 'pg', apiKey: 'test-pg-key' },
+  { id: 22, username: 'dhh', apiKey: 'test-dhh-key' },
+  { id: 33, username: 'matz', apiKey: 'test-matz-key' },
+]
+
+const menuLinks = ['/', '/newest', '/threads', '/newcomments', '/ask', '/submit']
+
+function renderAt(path, currentUser = users[0]) {
+  return renderToStaticMarkup(
+    <MemoryRouter initialEntries={[path]}>
+      <CurrentUserContext.Provider value={{ currentUser, users, selectUser() {} }}>
+        <App />
+      </CurrentUserContext.Provider>
+    </MemoryRouter>,
+  )
+}
+
+// Enllaços del menú marcats com a pàgina actual (NavLink posa aria-current="page").
+function currentLinks(html) {
+  return [...html.matchAll(/<a aria-current="page" class="sidebar-item[^"]*" href="([^"]*)"/g)].map((match) => match[1])
+}
+
+test('l’espai account mostra el selector i l’enllaç al perfil de l’usuari actiu', () => {
+  for (const currentUser of users) {
+    const html = renderAt('/', currentUser)
+
+    assert.match(html, /class="sidebar-account"><div class="account-controls">/)
+    assert.ok(html.includes('id="current-user"'))
+    assert.match(html, new RegExp(`href="/users/${currentUser.id}"[^>]*>${currentUser.username}&#x27;s profile</a>`))
+    for (const user of users) assert.ok(!html.includes(user.apiKey))
+  }
+})
+
+test('el menú enllaça totes les seccions i només marca la ruta actual', () => {
+  for (const path of menuLinks) {
+    const html = renderAt(path)
+
+    for (const href of menuLinks) assert.ok(html.includes(`href="${href}"`), `falta l’enllaç ${href}`)
+    assert.deepEqual(currentLinks(html), [path])
+  }
+})
+
+test('el detall d’un comentari i el perfil no marquen cap secció del menú, ni Home', () => {
+  // El detall d'un comentari (/comments/:id) no és una subruta de Comments (/newcomments).
+  assert.deepEqual(currentLinks(renderAt('/comments/5')), [])
+  assert.deepEqual(currentLinks(renderAt('/users/11')), [])
+})
+
+test('el nom del lloc enllaça a la portada', () => {
+  assert.match(renderAt('/newest'), /<a class="site-name" href="\/"/)
+})
+
+test('la barra de cerca és un formulari actiu i mostra la cerca de la URL', () => {
+  const html = renderAt('/search?q=rails%20api')
+
+  assert.match(html, /<form class="site-search" role="search">/)
+  assert.match(html, /<input type="search"[^>]*name="q" value="rails api"/)
+  assert.doesNotMatch(html, /name="q"[^>]*disabled/)
+})
+
+test('/submit mostra el formulari de publicació', () => {
+  assert.ok(renderAt('/submit').includes('<form class="new-post'))
+})
+
+test('la portada i /newest són llistats amb el títol del menú', () => {
+  assert.match(renderAt('/'), /<h1 class="page-title">Home<\/h1>/)
+  assert.match(renderAt('/newest'), /<h1 class="page-title">New<\/h1>/)
+})
+
+test('la pàgina de cerca mostra el text buscat o una indicació si està buida', () => {
+  assert.match(renderAt('/search?q=rails%20api'), /<h1 class="page-title">Search<\/h1><p class="page-description">Results for “rails api”<\/p>/)
+  assert.match(renderAt('/search'), /<p class="page-description">Write something in the search bar/)
+  assert.match(renderAt('/search?q=%20%20'), /<p class="page-description">Write something in the search bar/)
+})
+
+test('els llistats mostren Loading… fins que arriba la resposta de l’API', () => {
+  for (const path of ['/', '/newest', '/ask', '/search?q=rails']) {
+    assert.ok(renderAt(path).includes('<p class="request-state" role="status">Loading…</p>'), path)
+  }
+  assert.ok(!renderAt('/search').includes('Loading…'))
+})
+
+test('la portada, /newest i /ask són llistats amb el títol del menú', () => {
+  assert.match(renderAt('/'), /<h1 class="page-title">Home<\/h1>/)
+  assert.match(renderAt('/newest'), /<h1 class="page-title">New<\/h1>/)
+  assert.match(renderAt('/ask'), /<h1 class="page-title">Ask<\/h1>/)
+})
+
+test('una ruta desconeguda mostra la pàgina 404 dins del layout', () => {
+  const html = renderAt('/no-existeix')
+
+  assert.ok(html.includes('Page not found'))
+  assert.ok(html.includes('class="sidebar-account"'))
+})
+
+test('les pàgines de detall mostren Loading… mentre carreguen', () => {
+  assert.match(renderAt('/submissions/7'), /<h1 class="page-title">Post<\/h1><\/header><p class="request-state" role="status">Loading…<\/p>/)
+  assert.match(renderAt('/comments/7'), /<h1 class="page-title">Comment<\/h1><\/header><p class="request-state" role="status">Loading…<\/p>/)
+})
+
+test('un id invàlid mostra el 404 del recurs sense carregar res', () => {
+  for (const id of ['abc', '0', '-3', '7a']) {
+    const submission = renderAt(`/submissions/${id}`)
+    const comment = renderAt(`/comments/${id}`)
+
+    assert.match(submission, /<h1 class="page-title">Post not found<\/h1><p class="page-description">This post does not exist or has been deleted.<\/p>/)
+    assert.match(comment, /<h1 class="page-title">Comment not found<\/h1><p class="page-description">This comment does not exist.<\/p>/)
+    for (const html of [submission, comment]) {
+      assert.match(html, /href="\/"[^>]*>Back to Home<\/a>/)
+      assert.ok(!html.includes('Loading…'))
+    }
+  }
+})
+
+
+test('la ruta d’edició carrega la publicació i rebutja ids invàlids', () => {
+  assert.match(renderAt('/submissions/7/edit'), /Loading…/)
+  assert.match(renderAt('/submissions/abc/edit'), /Post not found/)
+})
+
+test('/threads mostra els fils de l’usuari del selector mentre carreguen', () => {
+  for (const currentUser of users) {
+    const html = renderAt('/threads', currentUser)
+
+    assert.match(html, new RegExp(`<h1 class="page-title">Threads</h1><p class="page-description">Comments by ${currentUser.username} and their replies.</p></header><p class="request-state" role="status">Loading…</p>`))
+  }
+  assert.deepEqual(currentLinks(renderAt('/threads')), ['/threads'])
+})
+
+test('/newcomments mostra els comentaris recents mentre carreguen i marca Comments al menú', () => {
+  const html = renderAt('/newcomments')
+
+  assert.match(html, /<h1 class="page-title">Comments<\/h1><p class="page-description">The most recent comments on all posts.<\/p><\/header><p class="request-state" role="status">Loading…<\/p>/)
+  assert.deepEqual(currentLinks(html), ['/newcomments'])
+})
+
+test('les llistes del perfil mostren el títol i els enllaços del perfil mentre carreguen', () => {
+  const html = renderAt('/users/22/favorite_comments')
+
+  assert.match(html, /<h1 class="page-title">Favorite comments<\/h1><\/header><nav class="profile-nav"/)
+  assert.match(html, /<p class="request-state" role="status">Loading…<\/p>/)
+  assert.deepEqual(currentLinks(html), [])
+})
+
+test('una llista del perfil que no existeix o d’un id invàlid mostra el 404', () => {
+  for (const path of ['/users/11/foo', '/users/11/constructor']) {
+    const html = renderAt(path)
+
+    assert.ok(html.includes('Page not found'), path)
+    assert.ok(!html.includes('Loading…'), path)
+  }
+  for (const path of ['/users/abc/submissions', '/users/0/comments']) {
+    const html = renderAt(path)
+
+    assert.ok(html.includes('User not found'), path)
+    assert.ok(!html.includes('Loading…'), path)
+  }
+})
+
+test('una llista privada es demana a l’API també des de l’URL d’un altre usuari', () => {
+  // L'API decideix si es pot veure (403 si no és el propietari); la pàgina no es trenca mentre carrega.
+  const html = renderAt('/users/22/hidden', users[0])
+
+  assert.match(html, /<h1 class="page-title">Hidden submissions<\/h1>/)
+  assert.ok(!html.includes('href="/users/22/hidden"'))
+  assert.ok(html.includes('Loading…'))
+})
+
+test('/users/:id mostra el perfil mentre carrega i un id invàlid mostra el 404 sense carregar res', () => {
+  assert.match(renderAt('/users/11'), /<h1 class="page-title">Profile<\/h1><\/header><p class="request-state" role="status">Loading…<\/p>/)
+  for (const id of ['abc', '0', '-3', '7a']) {
+    const html = renderAt(`/users/${id}`)
+
+    assert.match(html, /<h1 class="page-title">User not found<\/h1><p class="page-description">This user does not exist.<\/p>/)
+    assert.ok(!html.includes('Loading…'))
+  }
+})

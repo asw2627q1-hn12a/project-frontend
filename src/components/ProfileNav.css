@@ -1,0 +1,23 @@
+/* Enllaços a les llistes del perfil (#138), separats i en una línia que salta si no hi caben. */
+.profile-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+.profile-nav a {
+  color: var(--color-primary);
+}
+
+.profile-nav a:hover {
+  color: var(--color-primary-dark);
+}
+
+/* La llista que s'està mirant (NavLink hi posa aria-current="page"). */
+.profile-nav a[aria-current="page"] {
+  color: var(--color-text);
+  font-weight: 600;
+  text-decoration: none;
+}
