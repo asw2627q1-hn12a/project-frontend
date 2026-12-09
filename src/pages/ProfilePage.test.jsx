@@ -48,11 +48,11 @@ test('un about buit (null) no trenca el perfil', () => {
   assert.ok(render({ ...profile, about: null }, dhh).includes('<dd class="profile-about"></dd>'))
 })
 
-test('el perfil no mostra l’avatar ni el banner (són de US121)', () => {
-  const html = render(profile, pg)
+test('el perfil mostra l’avatar i el banner (US121)', () => {
+  const html = render(profile, dhh)
 
-  assert.ok(!html.includes('avatar.png'))
-  assert.ok(!html.includes('banner.svg'))
+  assert.ok(html.includes('src="https://example.com/avatar.png"'))
+  assert.ok(html.includes('src="https://example.com/banner.svg"'))
 })
 
 test('el propietari veu el formulari amb l’about i l’email actuals', () => {
