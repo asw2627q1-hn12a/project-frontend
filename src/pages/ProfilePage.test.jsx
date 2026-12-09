@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router'
 import { CurrentUserContext } from '../context/CurrentUserContext.js'
-import { ProfileDetail } from './ProfilePage.jsx'
+import { ProfileDetail, saveProfile } from './ProfilePage.jsx'
 
 const pg = { id: 11, username: 'pg' }
 const dhh = { id: 22, username: 'dhh' }
@@ -72,6 +72,54 @@ test('el formulari associa cada label al seu camp', () => {
     const id = html.match(new RegExp(`<(?:textarea|input) id="([^"]+)"[^>]* name="${name}"`))[1]
     assert.ok(html.includes(`<label for="${id}">`), name)
   }
+})
+
+test('un perfil sense email mostra el camp buit, sense fila d’email ni error', () => {
+  const html = render({ ...profile, email: null }, pg)
+
+  assert.match(html, /<input id="[^"]+" type="email" aria-invalid="false" name="email" value=""\/>/)
+  assert.ok(!html.includes('<dt>email</dt>'))
+  assert.ok(!html.includes('profile-form-error'))
+})
+
+test('es pot desar amb l’email buit: s’envia a l’API sense bloquejar-ho', async (t) => {
+  const fetchMock = t.mock.method(globalThis, 'fetch', async () => Response.json({ ...profile, about: 'Nou', email: '' }))
+  const updated = []
+  const errors = []
+  const messages = []
+
+  await saveProfile({
+    userId: 11,
+    about: ' Nou ',
+    email: '',
+    onUpdated: (user) => updated.push(user),
+    setErrors: (value) => errors.push(value),
+    setMessage: (value) => messages.push(value),
+    setIsSubmitting() {},
+  })
+
+  const [url, options] = fetchMock.mock.calls[0].arguments
+  assert.equal(url, '/api/users/11')
+  assert.equal(options.method, 'PATCH')
+  assert.deepEqual(JSON.parse(options.body), { about: 'Nou', email: '' })
+  assert.equal(updated[0].email, '')
+  assert.deepEqual(errors, [{}])
+  assert.equal(messages.at(-1), 'Profile updated.')
+})
+
+test('un 422 de l’email es mostra al costat del camp', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => Response.json(
+    { error: 'validation_failed', message: 'Validation failed', details: { email: ['is invalid'] } },
+    { status: 422 },
+  ))
+  const errors = []
+
+  await saveProfile({
+    userId: 11, about: '', email: 'hola', onUpdated() {},
+    setErrors: (value) => errors.push(value), setMessage() {}, setIsSubmitting() {},
+  })
+
+  assert.deepEqual(errors.at(-1), { email: 'Email is invalid.' })
 })
 
 test('un about null deixa el camp buit i un altre usuari no veu el formulari', () => {
