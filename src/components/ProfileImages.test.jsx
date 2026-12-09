@@ -127,6 +127,21 @@ test('un 422 mostra el motiu de details del camp i no crida onUserChange', async
   assert.equal(error, 'Avatar must be a PNG, JPEG, GIF or WebP image.')
 })
 
+test('un fitxer de 0 bytes mostra un error i no fa cap petició', async () => {
+  const fetchMock = mock.method(globalThis, 'fetch', async () => Response.json(profile))
+  let changes = 0
+  let error = ''
+
+  await changeImage({
+    userId: 11, kind: 'avatar', file: new File([], 'empty.png', { type: 'image/png' }),
+    onUserChange: () => { changes++ }, setPending() {}, setError: (value) => { error = value },
+  })
+
+  assert.equal(fetchMock.mock.callCount(), 0)
+  assert.equal(changes, 0)
+  assert.equal(error, 'The avatar file is empty.')
+})
+
 test('imageErrorMessage tradueix la resta d’errors', () => {
   assert.equal(imageErrorMessage(new TypeError('fetch failed'), 'avatar'), 'Could not connect to the server. Try again.')
   assert.equal(imageErrorMessage(new ApiError(403, 'Forbidden'), 'banner'), 'You can only change your own banner.')

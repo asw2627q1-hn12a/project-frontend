@@ -29,6 +29,11 @@ export default function ProfileImages({ user, onUserChange }) {
 // Amb file puja la imatge (PUT); sense file l'elimina (DELETE) i torna la imatge per defecte.
 // eslint-disable-next-line react-refresh/only-export-components -- Export necessari per provar la petició.
 export async function changeImage({ userId, kind, file, onUserChange, setPending, setError }) {
+  // Un fitxer de 0 bytes no és cap imatge: s'avisa sense fer la petició.
+  if (file && file.size === 0) {
+    setError(`The ${kind} file is empty.`)
+    return
+  }
   setPending(true)
   setError('')
   try {
@@ -90,7 +95,8 @@ function ImageField({ kind, user, isOwner, onUserChange }) {
     event.preventDefault()
     const form = event.currentTarget
     const file = new FormData(form).get('image')
-    if (pending || !file?.size) return
+    // Sense cap fitxer triat, el navegador hi posa un File sense nom.
+    if (pending || !file?.name) return
 
     await changeImage({ userId: user.id, kind, file, onUserChange, setPending, setError })
     // Tant si s'ha pujat (ja es veu la nova URL) com si l'API l'ha rebutjat (422), treu la previsualització.
