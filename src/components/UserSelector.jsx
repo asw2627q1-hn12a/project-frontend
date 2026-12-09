@@ -5,7 +5,7 @@ export function UserSelector() {
 
   return (
     <div className="account-selector">
-      <label htmlFor="current-user">Usuari de demo: </label>
+      <label htmlFor="current-user">Demo user: </label>
       <select
         className="account-select"
         id="current-user"

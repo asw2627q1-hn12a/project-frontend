@@ -28,13 +28,13 @@ function currentLinks(html) {
   return [...html.matchAll(/<a aria-current="page" class="sidebar-item[^"]*" href="([^"]*)"/g)].map((match) => match[1])
 }
 
-test('l’espai account mostra el selector i l’enllaç Profile de l’usuari actiu', () => {
+test('l’espai account mostra el selector i l’enllaç al perfil de l’usuari actiu', () => {
   for (const currentUser of users) {
     const html = renderAt('/', currentUser)
 
     assert.match(html, /class="sidebar-account"><div class="account-controls">/)
     assert.ok(html.includes('id="current-user"'))
-    assert.match(html, new RegExp(`href="/users/${currentUser.id}"[^>]*>Profile de ${currentUser.username}</a>`))
+    assert.match(html, new RegExp(`href="/users/${currentUser.id}"[^>]*>${currentUser.username}&#x27;s profile</a>`))
     for (const user of users) assert.ok(!html.includes(user.apiKey))
   }
 })
@@ -140,4 +140,14 @@ test('/newcomments mostra els comentaris recents mentre carreguen i marca Commen
 
   assert.match(html, /<h1 class="page-title">Comments<\/h1><p class="page-description">The most recent comments on all posts.<\/p><\/header><p class="request-state" role="status">Loading…<\/p>/)
   assert.deepEqual(currentLinks(html), ['/newcomments'])
+})
+
+test('/users/:id mostra el perfil mentre carrega i un id invàlid mostra el 404 sense carregar res', () => {
+  assert.match(renderAt('/users/11'), /<h1 class="page-title">Profile<\/h1><\/header><p class="request-state" role="status">Loading…<\/p>/)
+  for (const id of ['abc', '0', '-3', '7a']) {
+    const html = renderAt(`/users/${id}`)
+
+    assert.match(html, /<h1 class="page-title">User not found<\/h1><p class="page-description">This user does not exist.<\/p>/)
+    assert.ok(!html.includes('Loading…'))
+  }
 })

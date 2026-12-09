@@ -6,7 +6,7 @@ import CommentPage from './pages/CommentPage.jsx'
 import NewPostPage from './pages/NewPostPage.jsx'
 import EditSubmissionPage from './pages/EditSubmissionPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
-import PendingPage from './pages/PendingPage.jsx'
+import ProfilePage from './pages/ProfilePage.jsx'
 import RecentCommentsPage from './pages/RecentCommentsPage.jsx'
 import './styles.css'
 import SubmissionListPage from './pages/SubmissionListPage.jsx'
@@ -21,9 +21,9 @@ function RootLayout() {
     <AppLayout account={(
       <div className="account-controls">
         <UserSelector />
-          <Link className="account-profile" to={`/users/${currentUser.id}`}>
-            Profile de {currentUser.username}
-          </Link>
+        <Link className="account-profile" to={`/users/${currentUser.id}`}>
+          {currentUser.username}&apos;s profile
+        </Link>
       </div>
     )}>
       <Outlet />
@@ -47,7 +47,7 @@ function App() {
         <Route path="comments" element={<Navigate to="/newcomments" replace />} />
         <Route path="comments/:id" element={<CommentPage />} />
         <Route path="threads" element={<ThreadsPage />} />
-        <Route path="users/:id" element={<PendingPage title="Profile" />} />
+        <Route path="users/:id" element={<ProfilePage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
