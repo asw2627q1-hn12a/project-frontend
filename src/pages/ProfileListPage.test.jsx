@@ -24,11 +24,12 @@ const submission = (id) => ({
 })
 
 test('les submissions del perfil es numeren i es poden votar', () => {
-  const html = render(<ProfileSubmissionList submissions={[submission(1), submission(2)]} />)
+  const html = render(<ProfileSubmissionList submissions={[submission(1), { ...submission(2), voted: true }]} />)
 
   assert.match(html, /<ol class="submission-list">/)
   assert.match(html, /2\.<\/span>/)
   assert.equal(html.match(/class="vote-button/g)?.length, 2)
+  assert.match(html, /class="submission-meta".*<button class="unvote-button"[^>]*>unvote<\/button>/)
 })
 
 test('els comentaris del perfil mostren el seu context', () => {

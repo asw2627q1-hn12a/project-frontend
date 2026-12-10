@@ -2,7 +2,7 @@ import { Navigate, Outlet, Route, Routes, Link } from 'react-router'
 import AppLayout from './components/AppLayout.jsx'
 import HideButton from './components/HideButton.jsx'
 import { UserSelector } from './components/UserSelector.jsx'
-import VoteButton from './components/VoteButton.jsx'
+import VotableSubmissionRow from './components/VotableSubmissionRow.jsx'
 import { useCurrentUser } from './hooks/useCurrentUser.js'
 import CommentPage from './pages/CommentPage.jsx'
 import NewPostPage from './pages/NewPostPage.jsx'
@@ -16,19 +16,6 @@ import SubmissionListPage from './pages/SubmissionListPage.jsx'
 import SearchPage from './pages/SearchPage.jsx'
 import SubmissionPage from './pages/SubmissionPage.jsx'
 import ThreadsPage from './pages/ThreadsPage.jsx'
-
-function renderSubmissionVote(submission, reload) {
-  return (
-    <VoteButton
-      resourceType="submission"
-      resourceId={submission.id}
-      voted={submission.voted}
-      points={submission.points}
-      author={submission.author}
-      onVoteStateChange={() => reload()}
-    />
-  )
-}
 
 function renderSubmissionActions(submission, reload) {
   return (
@@ -62,10 +49,10 @@ function App() {
   return (
     <Routes>
       <Route element={<RootLayout />}>
-        <Route index element={<SubmissionListPage title="Home" path="/api/submissions" renderVote={renderSubmissionVote} renderActions={renderSubmissionActions} />} />
-        <Route path="newest" element={<SubmissionListPage title="New" path="/api/newest" renderVote={renderSubmissionVote} renderActions={renderSubmissionActions} />} />
+        <Route index element={<SubmissionListPage title="Home" path="/api/submissions" rowComponent={VotableSubmissionRow} renderActions={renderSubmissionActions} />} />
+        <Route path="newest" element={<SubmissionListPage title="New" path="/api/newest" rowComponent={VotableSubmissionRow} renderActions={renderSubmissionActions} />} />
         <Route path="search" element={<SearchPage />} />
-        <Route path="ask" element={<SubmissionListPage title="Ask" path="/api/ask" renderVote={renderSubmissionVote} renderActions={renderSubmissionActions} />} />
+        <Route path="ask" element={<SubmissionListPage title="Ask" path="/api/ask" rowComponent={VotableSubmissionRow} renderActions={renderSubmissionActions} />} />
         <Route path="submit" element={<NewPostPage />} />
         <Route path="submissions/:id" element={<SubmissionPage />} />
         <Route path="submissions/:id/edit" element={<EditSubmissionPage />} />

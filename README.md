@@ -42,6 +42,12 @@ Cada línia mostra `username id api_key`. Copia l'ID i la clau junts a les varia
 
 El selector permet canviar entre els tres usuaris de demo sense iniciar sessió. En seleccionar-ne un, el client utilitza la seva clau API per a les peticions i torna a carregar les dades que depenen de l'usuari, com els vots i els favorits. La selecció es desa al navegador i es recupera en tornar a obrir l'aplicació, si l'emmagatzematge local està disponible.
 
+## Vots
+
+La fletxa ▲ permet votar submissions i comentaris d'altres usuaris. Després de votar, la fletxa s'amaga conservant el seu espai i apareix el botó `unvote` a la línia de detalls. Els punts i l'estat del vot s'actualitzen immediatament, sense recarregar la llista; si la petició falla, es recupera l'estat anterior i es mostra l'error. Un conflicte 409 resincronitza el vot amb l'API.
+
+Els controls es poden activar amb el teclat. El focus passa entre la fletxa i `unvote`, i mentre la petició està pendent el control queda inactiu amb `aria-disabled`. Amagar una submission continua recarregant la llista.
+
 ## Comprovacions
 
 Executa `npm run lint`, `npm run build` i `npm test`. Els tests utilitzen `node:test` i dades fictícies, sense necessitar claus reals ni una API en marxa. `src/componentTests.test.js` carrega els fitxers `.test.jsx` a través de Vite, ja instal·lat, i React els renderitza a HTML amb `react-dom/server`. Aquestes proves comproven el marcatge i els efectes del callback de selecció; la interacció completa i l'actualització visual s'han de provar al navegador.

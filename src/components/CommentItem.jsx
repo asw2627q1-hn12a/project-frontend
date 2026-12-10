@@ -37,35 +37,41 @@ export default function CommentItem({ comment, favorite, actions, content }) {
   }
 
   return (
-    <article className="comment">
-      <div className="comment-vote">
-        <VoteButton
-          resourceType="comment"
-          resourceId={id}
-          voted={voteState.voted}
-          points={voteState.points}
-          author={author}
-          onVoteStateChange={setVoteState}
-        />
-      </div>
-
-      <div className="comment-content">
-        <p className="comment-meta">
-          <span>{pluralize(voteState.points, 'point')}</span>
-          {' by '}
-          <Link to={`/users/${author.id}`}>{author.username}</Link>
-          {' '}
-          {time}
-          {favoriteControl}
-          {Children.toArray(actions).map((action) => (
-            <span key={action.key}>
-              <span className="comment-separator" aria-hidden="true">|</span>
-              {action}
-            </span>
-          ))}
-        </p>
-        {content || <p className="comment-text">{body}</p>}
-      </div>
-    </article>
+    <VoteButton
+      resourceType="comment"
+      resourceId={id}
+      voted={voteState.voted}
+      points={voteState.points}
+      author={author}
+      onVoteStateChange={setVoteState}
+      renderControls={({ vote, unvote }) => (
+        <article className="comment">
+          <div className="comment-vote">{vote}</div>
+          <div className="comment-content">
+            <p className="comment-meta">
+              <span>{pluralize(voteState.points, 'point')}</span>
+              {' by '}
+              <Link to={`/users/${author.id}`}>{author.username}</Link>
+              {' '}
+              {time}
+              {unvote && (
+                <span>
+                  <span className="comment-separator" aria-hidden="true">|</span>
+                  {unvote}
+                </span>
+              )}
+              {favoriteControl}
+              {Children.toArray(actions).map((action) => (
+                <span key={action.key}>
+                  <span className="comment-separator" aria-hidden="true">|</span>
+                  {action}
+                </span>
+              ))}
+            </p>
+            {content || <p className="comment-text">{body}</p>}
+          </div>
+        </article>
+      )}
+    />
   )
 }
