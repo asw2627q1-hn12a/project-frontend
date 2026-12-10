@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict'
-import { test } from 'node:test'
+import { mock, test } from 'node:test'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { MemoryRouter } from 'react-router'
+import { createRoutesFromElements, matchRoutes, MemoryRouter } from 'react-router'
 import App from './App.jsx'
+import { handleHideClick } from './components/HideButton.jsx'
+import SubmissionList from './components/SubmissionList.jsx'
+import { handleVoteClick } from './components/VoteButton.jsx'
 import { CurrentUserContext } from './context/CurrentUserContext.js'
 
 const users = [
@@ -27,6 +30,83 @@ function renderAt(path, currentUser = users[0]) {
 function currentLinks(html) {
   return [...html.matchAll(/<a aria-current="page" class="sidebar-item[^"]*" href="([^"]*)"/g)].map((match) => match[1])
 }
+
+// App només declara rutes: podem llegir-ne les props sense executar els efectes de càrrega.
+function pageAt(path) {
+  const routes = createRoutesFromElements(App().props.children)
+  return matchRoutes(routes, path).at(-1).route.element
+}
+
+const submission = {
+  id: 7, title: 'Post', url: null, domain: null, points: 3, comments_count: 0,
+  created_at: '2026-11-15T09:12:00.000Z', author: users[1], voted: false, hidden: false, favorited: false,
+}
+
+for (const path of ['/', '/newest', '/ask']) {
+  test(`${path} mostra vot i hide als espais de la fila i conserva els favorits`, () => {
+    const { renderVote, renderActions } = pageAt(path).props
+    const reload = mock.fn()
+    const html = renderToStaticMarkup(
+      <MemoryRouter initialEntries={[path]}>
+        <CurrentUserContext.Provider value={{ currentUser: users[0], users, selectUser() {} }}>
+          <SubmissionList
+            submissions={[
+              submission,
+              { ...submission, id: 8, voted: true },
+              { ...submission, id: 9, author: users[0] },
+            ]}
+            renderVote={(item) => renderVote(item, reload)}
+            renderActions={(item) => renderActions(item, reload)}
+          />
+        </CurrentUserContext.Provider>
+      </MemoryRouter>,
+    )
+
+    assert.match(html, /class="submission-vote"><span class="vote-control">/)
+    assert.match(html, /aria-label="Vote" aria-pressed="false"/)
+    assert.match(html, /aria-label="Remove vote" aria-pressed="true"/)
+    assert.equal(html.match(/class="vote-button/g)?.length, 2)
+    assert.equal(html.match(/class="submission-vote"><\/div>/g)?.length, 1)
+    assert.equal(html.match(/class="hide-button"[^>]*>hide<\/button>/g)?.length, 3)
+    assert.match(html, /\|<\/span><span class="hide-control">/)
+    assert.equal(html.match(/class="favorite-button"/g)?.length, 3)
+    assert.ok(html.includes('3 points'))
+    assert.equal(reload.mock.callCount(), 0)
+  })
+
+  test(`${path} recarrega després de votar, retirar el vot i amagar`, async (t) => {
+    const fetchMock = mock.method(globalThis, 'fetch', async (_url, { method }) => method === 'DELETE'
+      ? new Response(null, { status: 204 })
+      : Response.json({ id: 7, points: 4, voted: true, hidden: true }, { status: 201 }))
+    t.after(() => fetchMock.mock.restore())
+    const { renderVote, renderActions } = pageAt(path).props
+    const reload = mock.fn()
+    const setError = mock.fn()
+
+    for (const voted of [false, true]) {
+      const vote = renderVote({ ...submission, voted }, reload)
+      await handleVoteClick({ ...vote.props, setPending() {}, setError })
+      assert.equal(reload.mock.callCount(), voted ? 2 : 1)
+    }
+
+    const hide = renderActions(submission, reload)
+    await handleHideClick({ ...hide.props, setPending() {}, setError })
+
+    assert.equal(reload.mock.callCount(), 3)
+    assert.deepEqual(setError.mock.calls.map(({ arguments: args }) => args[0]), ['', '', ''])
+    assert.deepEqual(fetchMock.mock.calls.map(({ arguments: [url, options] }) => [url, options.method]), [
+      ['/api/submissions/7/vote', 'POST'],
+      ['/api/submissions/7/vote', 'DELETE'],
+      ['/api/submissions/7/hide', 'POST'],
+    ])
+  })
+}
+
+test('la ruta de cerca no rep els renderers de vot i hide dels llistats', () => {
+  const { renderVote, renderActions } = pageAt('/search?q=rails').props
+  assert.equal(renderVote, undefined)
+  assert.equal(renderActions, undefined)
+})
 
 test('l’espai account mostra el selector i l’enllaç al perfil de l’usuari actiu', () => {
   for (const currentUser of users) {

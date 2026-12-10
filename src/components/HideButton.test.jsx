@@ -69,15 +69,18 @@ test('el clic manté pending actiu mentre espera la resposta', async () => {
 
 for (const [status, message] of [
   [401, "The demo user's API key is not valid."],
+  [403, 'Could not complete the action. Try again.'],
   [404, 'This post no longer exists.'],
 ]) {
   test(`hide mostra el missatge adequat per a HTTP ${status}`, async () => {
     mock.method(globalThis, 'fetch', async () => Response.json({ error: 'test_error' }, { status }))
     let error = ''
+    const onHidden = mock.fn()
     await handleHideClick({
-      id: 7, hidden: false, setPending() {}, setError: (value) => { error = value },
+      id: 7, hidden: false, onHidden, setPending() {}, setError: (value) => { error = value },
     })
     assert.equal(error, message)
+    assert.equal(onHidden.mock.callCount(), 0)
   })
 }
 
