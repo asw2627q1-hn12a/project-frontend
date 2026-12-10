@@ -8,10 +8,11 @@ import './SubmissionRow.css'
  * Ús: <SubmissionRow submission={s} rank={index + 1} />
  * Espais per a altres H.U, sense haver de modificar el component:
  *  - vote: control de vot a l'esquerra del títol (#84).
+ *  - unvote: botó per retirar el vot a la línia de detalls.
  *  - favorite: estrella al costat del títol (#117).
  *  - actions: enllaços extra a la línia de detalls (hide, edit, delete...), separats amb "|".
  */
-export default function SubmissionRow({ submission, rank, vote, favorite, actions, className = '' }) {
+export default function SubmissionRow({ submission, rank, vote, unvote, favorite, actions, className = '' }) {
   const { id, title, url, domain, points, comments_count: commentsCount, created_at: createdAt, author } = submission
   const detailPath = `/submissions/${id}`
   const location = useLocation()
@@ -39,6 +40,12 @@ export default function SubmissionRow({ submission, rank, vote, favorite, action
           <Link to={detailPath} state={{ from }}>
             <time dateTime={createdAt} title={new Date(createdAt).toLocaleString()}>{timeAgo(createdAt)}</time>
           </Link>
+          {unvote && (
+            <span>
+              <span className="submission-separator" aria-hidden="true">|</span>
+              {unvote}
+            </span>
+          )}
           <span>
             <span className="submission-separator" aria-hidden="true">|</span>
             <Link to={detailPath} state={{ from }}>{commentsLabel(commentsCount)}</Link>

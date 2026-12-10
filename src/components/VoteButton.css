@@ -14,12 +14,33 @@
   line-height: 1;
 }
 
-.vote-button:hover:not(:disabled),
-.vote-button.is-voted {
+.vote-button:hover:not([aria-disabled="true"]),
+.unvote-button:hover:not([aria-disabled="true"]) {
   color: var(--color-primary-dark);
 }
 
-.vote-button:disabled {
+.vote-button.is-voted {
+  visibility: hidden;
+}
+
+.unvote-button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.vote-button:focus-visible,
+.unvote-button:focus-visible {
+  outline: 2px solid var(--color-primary-dark);
+  outline-offset: 2px;
+}
+
+.vote-button[aria-disabled="true"],
+.unvote-button[aria-disabled="true"] {
   cursor: wait;
   opacity: 0.6;
 }

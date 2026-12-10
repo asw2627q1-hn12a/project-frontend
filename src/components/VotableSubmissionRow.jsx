@@ -9,18 +9,22 @@ export default function VotableSubmissionRow({ submission, ...props }) {
   const currentSubmission = { ...submission, ...voteState }
 
   return (
-    <SubmissionRow
-      submission={currentSubmission}
-      {...props}
-      favorite={props.favorite ?? <FavoriteButton submission={submission} />}
-      vote={<VoteButton
-        resourceType="submission"
-        resourceId={submission.id}
-        voted={voteState.voted}
-        points={voteState.points}
-        author={submission.author}
-        onVoteStateChange={setVoteState}
-      />}
+    <VoteButton
+      resourceType="submission"
+      resourceId={submission.id}
+      voted={voteState.voted}
+      points={voteState.points}
+      author={submission.author}
+      onVoteStateChange={setVoteState}
+      renderControls={({ vote, unvote }) => (
+        <SubmissionRow
+          submission={currentSubmission}
+          {...props}
+          favorite={props.favorite ?? <FavoriteButton submission={submission} />}
+          vote={vote}
+          unvote={unvote}
+        />
+      )}
     />
   )
 }

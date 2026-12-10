@@ -49,6 +49,29 @@ test('un comentari mostra punts, autor, temps i text, i enllaça al perfil i al 
 test('el botó de vot surt als comentaris d’altres usuaris però no als propis', () => {
   assert.match(render(<CommentItem comment={comment(5)} />), /class="comment-vote"><span class="vote-control"><button[^>]*aria-label="Vote"/)
   assert.match(render(<CommentItem comment={comment(5, [], { author: pg })} />), /class="comment-vote"><\/div>/)
+  assert.doesNotMatch(render(<CommentItem comment={comment(5, [], { author: pg, voted: true })} />), /vote-button|unvote-button/)
+})
+
+test('un comentari votat amaga la fletxa i mostra unvote al subtext amb favorit i accions', () => {
+  const html = render(<CommentItem comment={comment(5, [], { voted: true })} actions={<button type="button">reply</button>} />)
+  assert.match(html, /class="comment-vote"><span class="vote-control"><button class="vote-button is-voted"[^>]*aria-hidden="true" tabindex="-1"/)
+  assert.match(html, /class="comment-meta".*<\/time><\/a><span><span class="comment-separator"[^>]*>\|<\/span><button class="unvote-button"[^>]*>unvote<\/button>/)
+  assert.match(html, /class="favorite-button"/)
+  assert.match(html, />reply<\/button>/)
+})
+
+test('unvote també es mostra a les respostes votades i respecta els slots', () => {
+  const html = render(
+    <CommentTree
+      comments={[comment(1, [comment(2, [], { voted: true })])]}
+      renderFavorite={(c) => <button type="button">fav {c.id}</button>}
+      renderActions={(c) => <button type="button">reply {c.id}</button>}
+      renderContent={(c) => c.id === 2 && <form>Edit reply</form>}
+    />,
+  )
+  assert.equal(html.match(/class="unvote-button"/g)?.length, 1)
+  assert.match(html, /unvote<\/button>.*>fav 2<\/button>.*>reply 2<\/button>/)
+  assert.ok(html.includes('<form>Edit reply</form>'))
 })
 
 test('el favorit apareix en comentaris propis i permet retirar-lo dels eliminats', () => {
@@ -64,6 +87,7 @@ test('un comentari eliminat no mostra text, autor ni vot, però sí el temps', (
   assert.match(html, /\[deleted\] <a href="\/comments\/6"[^>]*><time/)
   assert.ok(!html.includes('comment-text'))
   assert.ok(!html.includes('vote-control'))
+  assert.doesNotMatch(render(<CommentItem comment={{ ...deleted(6), voted: true }} />), /vote-button|unvote-button/)
   assert.ok(!html.includes('point'))
 })
 

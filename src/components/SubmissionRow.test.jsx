@@ -57,14 +57,16 @@ test('el rank és opcional', () => {
   assert.ok(!render().includes('submission-rank'))
 })
 
-test('els espais vote, favorite i actions mostren el que passa el pare', () => {
+test('els espais vote, unvote, favorite i actions mostren el que passa el pare', () => {
   const html = render({
     vote: <button type="button">▲</button>,
+    unvote: <button type="button">unvote</button>,
     favorite: <button type="button">☆</button>,
     actions: [<button key="hide" type="button">hide</button>, <a key="edit" href="/x">edit</a>],
   })
 
   assert.match(html, /<div class="submission-vote"><button type="button">▲<\/button><\/div>/)
+  assert.match(html, /<\/time><\/a><span><span class="submission-separator" aria-hidden="true">\|<\/span><button type="button">unvote<\/button><\/span><span>/)
   assert.match(html, /\(rubyonrails.org\)<\/span><button type="button">☆<\/button><\/h2>/)
   assert.match(html, /\|<\/span><button type="button">hide<\/button><\/span><span>.*\|<\/span><a href="\/x">edit<\/a>/)
 })
