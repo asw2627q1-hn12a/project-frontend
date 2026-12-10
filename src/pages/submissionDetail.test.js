@@ -57,6 +57,14 @@ test('editar i esborrar una submission només s’ofereix a l’autor selecciona
   assert.doesNotMatch(other, />Delete post<\/button>/)
 })
 
+test('el detall votat mostra unvote al subtext juntament amb favorit i hide', () => {
+  const html = render(createElement(SubmissionDetailRow, { submission: { ...submission, voted: true }, hidden: false, onHiddenChange() {} }))
+  assert.match(html, /class="vote-button is-voted"[^>]*aria-hidden="true" tabindex="-1"/)
+  assert.match(html, /class="submission-meta".*<button class="unvote-button"[^>]*>unvote<\/button>/)
+  assert.match(html, /class="favorite-button"/)
+  assert.match(html, /class="hide-button"[^>]*>hide<\/button>/)
+})
+
 for (const hidden of [false, true]) {
   test(`el detall inicialitza ${hidden ? 'unhide' : 'hide'} amb submission.hidden`, () => {
     for (const userId of [11, 22]) {

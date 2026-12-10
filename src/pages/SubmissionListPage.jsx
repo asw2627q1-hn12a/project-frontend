@@ -6,6 +6,7 @@ import { useApiData } from '../hooks/useApiData.js'
 /*
  * Pàgina de llistat de submissions a partir d'un endpoint de l'API.
  * Ús: <SubmissionListPage title="New" path="/api/newest" emptyMessage="..." />
+ * rowComponent es passa a SubmissionList per permetre files amb estat local del vot.
  * renderVote, renderFavorite i renderActions reben (submission, reload): així una acció
  * com hide pot tornar a carregar la llista quan acaba.
  */
@@ -14,6 +15,7 @@ export default function SubmissionListPage({
   description,
   path,
   emptyMessage = 'There are no posts yet.',
+  rowComponent,
   renderVote,
   renderFavorite,
   renderActions,
@@ -28,6 +30,7 @@ export default function SubmissionListPage({
         ? (
           <SubmissionList
             submissions={submissions}
+            rowComponent={rowComponent}
             renderVote={withReload(renderVote)}
             renderFavorite={withReload(renderFavorite)}
             renderActions={withReload(renderActions)}
