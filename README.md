@@ -7,7 +7,8 @@ Client web SPA de Hacker News amb React i Vite (JavaScript), per consumir l'API 
 Equip hn12a: Vinyet Amorós, Martina Maldonado, Héctor Gutiérrez, Joel Novio i Marc Rodríguez.
 
 - [Projecte Taiga](https://tree.taiga.io/project/hectorgutierrezz-assw2627q1_hn12a)
-- Frontend: encara no està desplegat; en local, normalment a [http://localhost:5173](http://localhost:5173).
+- [Frontend desplegat a Render](https://asw2627q1-hn12-frontend.onrender.com) des de la branca `main`. Consulta l’[historial de desplegaments a GitHub](https://github.com/asw2627q1-hn12a/project-frontend/deployments).
+- [Frontend en local](http://localhost:5173) amb `npm run dev`.
 - [API desplegada](https://asw2627q1-hn12-project.onrender.com/api) i [repositori del backend](https://github.com/asw2627q1-hn12a/project).
 
 ## Requisits
