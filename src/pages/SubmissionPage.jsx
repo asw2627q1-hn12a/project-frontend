@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { del, isNotFound } from '../api/apiClient.js'
 import CommentForm from '../components/CommentForm.jsx'
 import CommentThread from '../components/CommentThread.jsx'
+import HideButton from '../components/HideButton.jsx'
 import PageLayout from '../components/PageLayout.jsx'
 import RequestState from '../components/RequestState.jsx'
 import VotableSubmissionRow from '../components/VotableSubmissionRow.jsx'
@@ -48,6 +49,7 @@ export function SubmissionDetail({ submission }) {
   const navigate = useNavigate()
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
+  const [hidden, setHidden] = useState(submission.hidden)
   const [comments, setComments] = useState(submission.comments)
   // Diferència amb comments_count: +1 per cada comentari creat i -1 per cada comentari esborrat.
   const [countChange, setCountChange] = useState(0)
@@ -77,9 +79,10 @@ export function SubmissionDetail({ submission }) {
 
   return (
     <>
-      <VotableSubmissionRow
-        className="submission-detail-row"
+      <SubmissionDetailRow
         submission={{ ...submission, comments_count: Math.max(0, submission.comments_count + countChange) }}
+        hidden={hidden}
+        onHiddenChange={setHidden}
       />
       {submission.text && <p className="submission-text">{submission.text}</p>}
       {submission.author?.id === currentUser.id && (
@@ -107,5 +110,23 @@ export function SubmissionDetail({ submission }) {
           : <p className="empty-state">There are no comments yet.</p>}
       </section>
     </>
+  )
+}
+
+export function SubmissionDetailRow({ submission, hidden, onHiddenChange }) {
+  return (
+    <VotableSubmissionRow
+      className="submission-detail-row"
+      submission={submission}
+      actions={(
+        <HideButton
+          key="hide"
+          id={submission.id}
+          hidden={hidden}
+          onHidden={() => onHiddenChange(true)}
+          onUnhidden={() => onHiddenChange(false)}
+        />
+      )}
+    />
   )
 }
